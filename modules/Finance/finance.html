@@ -96,6 +96,18 @@
       border-radius: var(--radius);
       box-shadow: var(--card-shadow);
       margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #eab308;
     }
 
     .header-left {

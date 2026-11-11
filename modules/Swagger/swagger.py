@@ -1869,6 +1869,9 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flash Server API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/shared.css" />
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css" />
   <link rel="icon" type="image/png" href="/static/flash.png" />
@@ -1877,15 +1880,158 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
     body {
       margin: 0;
       padding: 0;
-      background: #fafafa;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
     }
     .topbar {
       display: none !important;
     }
+    .docs-shell {
+      max-width: 1464px;
+      margin: 0 auto;
+      padding: 24px 32px 0 32px;
+    }
+    #swagger-ui {
+      max-width: 1464px;
+      margin: 0 auto;
+      padding: 0 32px 60px 32px;
+    }
+    .swagger-ui .wrapper {
+      max-width: 1400px !important;
+      padding: 0 !important;
+    }
+    /* Match the other pages' typography */
+    .swagger-ui,
+    .swagger-ui .info .title,
+    .swagger-ui .info p,
+    .swagger-ui .opblock-tag,
+    .swagger-ui .opblock .opblock-summary-description,
+    .swagger-ui .opblock-description-wrapper p,
+    .swagger-ui table thead tr th,
+    .swagger-ui .parameter__name,
+    .swagger-ui .btn,
+    .swagger-ui select,
+    .swagger-ui input,
+    .swagger-ui textarea {
+      font-family: var(--font-sans) !important;
+    }
+    .swagger-ui code,
+    .swagger-ui pre,
+    .swagger-ui .opblock-summary-path,
+    .swagger-ui .microlight {
+      font-family: var(--font-mono) !important;
+    }
+    /* Header card, like the other pages */
+    .swagger-ui .info {
+      background: var(--card-bg) !important;
+      border: 1px solid var(--card-border) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: var(--card-shadow) !important;
+      padding: 24px 180px 24px 28px !important;
+      margin: 20px 0 24px 0 !important;
+      min-height: 134px !important;
+      height: 134px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+    }
+    .swagger-ui .info hgroup.main,
+    .swagger-ui .info .title,
+    .swagger-ui .info .description,
+    .swagger-ui .info .description p,
+    .swagger-ui .info .link,
+    .swagger-ui .info > div {
+      margin: 0 !important;
+    }
+    .swagger-ui .info .title {
+      font-size: 1.6rem !important;
+      line-height: 1.3 !important;
+    }
+    .swagger-ui .info .description p {
+      font-size: 0.9rem !important;
+      margin-top: 6px !important;
+    }
+    .swagger-ui .info .link {
+      font-size: 0.75rem !important;
+    }
+    .swagger-ui .info::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #22a06b;
+    }
+    .swagger-ui .info .title {
+      color: var(--text-main) !important;
+      font-weight: 700 !important;
+    }
+    .swagger-ui .scheme-container {
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 0 16px 0 !important;
+    }
+    .swagger-ui .opblock {
+      border-radius: var(--radius) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    .swagger-ui .opblock-tag {
+      color: var(--text-main) !important;
+      border-bottom-color: var(--card-border) !important;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-left img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      .docs-shell { padding: 16px 12px 0 12px; }
+      #swagger-ui { padding: 0 12px 40px 12px; }
+      .top-nav { padding: 12px 14px; gap: 10px; }
+    }
     .swagger-ui .info {
       position: relative !important;
-      min-height: 185px !important;
-      padding-right: 280px !important;
     }
     .swagger-ui .info .title {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -1893,8 +2039,8 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
     }
     #flash-header-banner {
       position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
+      top: 24px !important;
+      right: 24px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1910,7 +2056,7 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
     }
     #flash-header-banner img {
-      height: 170px !important;
+      height: 86px !important;
       width: auto !important;
       display: block !important;
       border-radius: 10px !important;
@@ -1918,8 +2064,9 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 900px) {
       .swagger-ui .info {
-        padding-right: 0 !important;
+        padding-right: 24px !important;
         min-height: auto !important;
+        height: auto !important;
       }
       #flash-header-banner {
         position: static !important;
@@ -1928,7 +2075,7 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
         max-width: 100% !important;
       }
       #flash-header-banner img {
-        height: 130px !important;
+        height: 86px !important;
         max-width: 100% !important;
       }
     }
@@ -1943,7 +2090,7 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
         font-size: 22px !important;
       }
       #flash-header-banner img {
-        height: 100px !important;
+        height: 80px !important;
       }
       .nav-btn, .swagger-btn {
         padding: 6px 10px !important;
@@ -2414,7 +2561,7 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
       border-color: #305c83 !important;
       color: #ffffff !important;
     }
-    #swagger-theme-toggle,
+    #theme-toggle,
     #theme-toggle {
       padding: 5px 9px !important;
     }
@@ -2423,8 +2570,8 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
     .dark .theme-icon,
     [data-theme="dark"] .swagger-ui .theme-icon,
     .dark .swagger-ui .theme-icon,
-    [data-theme="dark"] #swagger-theme-toggle .theme-icon,
-    .dark #swagger-theme-toggle .theme-icon {
+    [data-theme="dark"] #theme-toggle .theme-icon,
+    .dark #theme-toggle .theme-icon {
       width: 26px !important;
       height: 21px !important;
       object-fit: contain !important;
@@ -2435,6 +2582,28 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
   </style>
 </head>
 <body>
+  <div class="docs-shell">
+    <nav class="top-nav">
+      <a href="/docs" class="brand-left">
+        <img src="/static/flash.png" alt="Flash Logo" />
+        <div>
+          <div class="brand-title">API Docs</div>
+          <div class="brand-subtitle">Flash Server Swagger API Documentation</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="/docs" class="nav-btn active" title="View Swagger API Documentation">Docs</a>
+        <a href="/tutoring" class="nav-btn" title="Open Tutoring Calculator Console">Tutoring Calc</a>
+        <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
+        <a href="/todo" class="nav-btn" title="Crossroads To-Do Board">To Do</a>
+        <a href="/invoices" class="nav-btn" title="Invoice Generator & History">Invoices</a>
+        <a href="/finance" class="nav-btn" title="Financial Dashboard & SimpleFIN">Finance</a>
+        <button id="theme-toggle" class="nav-btn" style="cursor: pointer;" aria-label="Toggle Theme" title="Toggle Theme">
+          <img src="/static/day-and-night.svg" alt="Theme" class="theme-icon" />
+        </button>
+      </div>
+    </nav>
+  </div>
   <div id="swagger-ui"></div>
   <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
   <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js"></script>
@@ -2470,33 +2639,15 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
         banner.title = 'Flash Server';
         banner.innerHTML = '<img src="/static/flash.gif" alt="Flash Animation" />';
         info.appendChild(banner);
-
-        const actionContainer = document.createElement('div');
-        actionContainer.id = 'swagger-action-bar';
-        actionContainer.style = 'margin-top: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;';
-
-        actionContainer.innerHTML = `
-          <a href="/docs" class="nav-btn active" title="Swagger API Documentation">Docs</a>
-          <a href="/tutoring" class="nav-btn" title="Crossroads Tutoring Console">Tutoring Calc</a>
-          <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
-          <a href="/todo" class="nav-btn" title="Crossroads To-Do Board">To Do</a>
-          <a href="/invoices" class="nav-btn" title="Invoice Generator & History">Invoices</a>
-          <a href="/finance" class="nav-btn" title="Financial Dashboard & SimpleFIN">Finance</a>
-          <button id="swagger-theme-toggle" class="nav-btn" aria-label="Toggle Theme" title="Toggle Theme">
-            <img src="/static/day-and-night.svg" alt="Theme" class="theme-icon" />
-          </button>
-        `;
-        info.appendChild(actionContainer);
-
-        document.getElementById('swagger-theme-toggle').addEventListener('click', () => {
-          const theme = document.documentElement.getAttribute('data-theme') || 'light';
-          setTheme(theme === 'dark' ? 'light' : 'dark', true);
-        });
       }
     }
 
     window.onload = function() {
       initTheme();
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
+        setTheme(theme === 'dark' ? 'light' : 'dark', true);
+      });
 
       window.ui = SwaggerUIBundle({
         url: "/openapi.json",
