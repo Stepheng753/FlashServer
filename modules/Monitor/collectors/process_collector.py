@@ -8,6 +8,10 @@ def get_top_processes(sort_by: str = "ram", limit: int = 10) -> dict:
     Guarded against AccessDenied and NoSuchProcess exceptions.
     """
     procs = []
+    # psutil reports per-process CPU relative to ONE core (can exceed 100% on
+    # multi-core hosts), while system-wide CPU load is relative to ALL cores.
+    # Normalize so the process column is directly comparable to the CPU Load card.
+    logical_cores = psutil.cpu_count(logical=True) or 1
     total_rss = 0
     total_procs_count = 0
 
@@ -41,7 +45,7 @@ def get_top_processes(sort_by: str = "ram", limit: int = 10) -> dict:
                 "ram_rss_formatted": formatted_mem,
                 "memory_percent": mem_pct,
                 "ram_percent": mem_pct,
-                "cpu_percent": round(p_info.get('cpu_percent') or 0.0, 1),
+                "cpu_percent": round((p_info.get('cpu_percent') or 0.0) / logical_cores, 1),
                 "cmdline": full_cmd
             })
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):

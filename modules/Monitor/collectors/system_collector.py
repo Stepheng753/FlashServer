@@ -28,7 +28,9 @@ def format_bytes(byte_count: float) -> str:
 def get_cpu_info() -> dict:
     """Get live CPU telemetry including load %, cores, load average, and temperature."""
     try:
-        load_pct = round(psutil.cpu_percent(interval=None), 1)
+        # Sample over a short fixed window. interval=None compares against the previous
+        # call, which returns a meaningless 0.0 on first use and drifts with poll timing.
+        load_pct = round(psutil.cpu_percent(interval=0.25), 1)
     except Exception:
         load_pct = 0.0
 

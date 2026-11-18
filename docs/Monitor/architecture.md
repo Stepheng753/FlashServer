@@ -10,7 +10,7 @@ A core requirement for the monitoring engine is that **collecting telemetry must
 
 1. **Non-Blocking CPU Metrics**:
    - Standard `psutil.cpu_percent(interval=1.0)` blocks the calling thread for 1 full second.
-   - The monitoring engine uses `psutil.cpu_percent(interval=None)`, which compares kernel CPU counters immediately against the previous tick with **0.00003s execution time**.
+   - The monitoring engine samples `psutil.cpu_percent(interval=0.25)` for the system-wide CPU Load card, a short fixed window that avoids the meaningless first-call `0.0` of `interval=None` (process rows still use non-blocking per-process counters).
 2. **Safe Storage Discovery**:
    - `psutil.disk_partitions(all=False)` can block indefinitely on WSL due to Windows 9p mounts (`/mnt/c`, `/mnt/wsl`).
    - The engine explicitly tests only configured filesystem paths via `os.path.exists()` and `os.statvfs()`, executing in under **0.00001s**.
@@ -61,6 +61,7 @@ Implementation: [modules/Monitor/collectors/process_collector.py](../../modules/
 
 * **Process Enumeration**:
   * Uses `psutil.process_iter(['pid', 'name', 'username', 'memory_info', 'memory_percent', 'cpu_percent', 'cmdline'])`.
+  * `cpu_percent` is divided by the logical core count so it is a share of total machine CPU, directly comparable to the CPU Load card (psutil natively reports it relative to a single core).
   * Exception handling guards against `psutil.NoSuchProcess`, `psutil.AccessDenied`, and `psutil.ZombieProcess`.
 * **Dynamic Sorting**:
   * `sort=ram`: Sorted descending by `ram_rss_bytes`, secondary by `cpu_percent`.

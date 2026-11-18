@@ -11,7 +11,7 @@ The `Monitoring` package provides live hardware telemetry, disk partition and ne
 * **Storage & Network Shares**: Inspects OS Root (`/`) and mounted NTFS media drives (`/media/NetworkShare/*`), reporting capacity, used/free space, and alert statuses (`Normal`, `Healthy`, `⚠️ High Usage`, `🚨 Near Full`).
 * **Services & Application Matrix**: Non-blocking concurrent probes (0.5s timeout) for local services: Immich, Jellyfin, qBittorrent, Gluetun, n8n, PostgreSQL, AIU Platform, BackendServer, Nginx, Samba, and Tailscale.
 * **Diagnostic Test Suite**: Itemized audit across storage alert thresholds, RAM overhead, CPU thermal zone, services availability, and cron log freshness.
-* **Responsive Dashboard UI**: Styled after Swagger UI with a clean off-white palette (`#fafafa` canvas, `#ffffff` cards, `#eaeaea` borders, `#1a73e8` blue accents), real-time auto-refresh (Off, 5s, 10s, 30s), interactive process sort switcher, and diagnostic modal.
+* **Responsive Dashboard UI**: Styled after Swagger UI with a clean off-white palette (`#fafafa` canvas, `#ffffff` cards, `#eaeaea` borders, `#1a73e8` blue accents), real-time auto-refresh (every 10s), interactive process sort switcher, and diagnostic modal.
 
 ---
 

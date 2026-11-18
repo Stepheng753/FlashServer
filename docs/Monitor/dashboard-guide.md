@@ -12,7 +12,7 @@ This guide describes the user interface, interaction model, and diagnostic featu
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  [♥] System Health & Operational Telemetry  ● All Systems Nominal           │
 │      Live hardware telemetry, daemon process matrix, disk audits...         │
-│      Audited: 11:19:00 PM    [Auto-refresh: 10s ▼] [▷ Run Diagnostics] [🔄] │
+│      Audited: 11:19:00 PM    [▷ Run Diagnostics] [🔄] │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  ⚙ HARDWARE & OPERATING SYSTEM                                              │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────────┐  │
@@ -45,10 +45,9 @@ This guide describes the user interface, interaction model, and diagnostic featu
 
 ## 2. Interactive Features
 
-### 2.1. Auto-Refresh Intervals
-Located in the header controls:
-* Options: **Off**, **5 seconds**, **10 seconds** (default), and **30 seconds**.
-* When enabled, a timer asynchronously triggers all telemetry endpoints in parallel without reloading the webpage.
+### 2.1. Auto-Refresh
+* The dashboard automatically refreshes every **10 seconds** (not configurable in the UI).
+* A timer asynchronously triggers all telemetry endpoints in parallel without reloading the webpage.
 * Click the **[🔄 Refresh All]** button at any time to immediately poll the server.
 
 ### 2.2. Process Sorting (RAM vs. CPU)
