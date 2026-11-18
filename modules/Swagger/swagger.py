@@ -2592,12 +2592,12 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
       </a>
       <div class="nav-actions">
-        <a href="/docs" class="nav-btn active" title="View Swagger API Documentation">Docs</a>
-        <a href="/tutoring" class="nav-btn" title="Open Tutoring Calculator Console">Tutoring Calc</a>
-        <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
         <a href="/todo" class="nav-btn" title="Crossroads To-Do Board">To Do</a>
+        <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
+        <a href="/tutoring" class="nav-btn" title="Open Tutoring Calculator Console">Tutoring Calc</a>
         <a href="/invoices" class="nav-btn" title="Invoice Generator & History">Invoices</a>
         <a href="/finance" class="nav-btn" title="Financial Dashboard & SimpleFIN">Finance</a>
+        <a href="/docs" class="nav-btn active" title="View Swagger API Documentation">Docs</a>
         <button id="theme-toggle" class="nav-btn" style="cursor: pointer;" aria-label="Toggle Theme" title="Toggle Theme">
           <img src="/static/day-and-night.svg" alt="Theme" class="theme-icon" />
         </button>
