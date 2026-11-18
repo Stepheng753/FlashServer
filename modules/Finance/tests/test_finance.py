@@ -193,6 +193,22 @@ class TestBudget(FinanceDbTestCase):
         self.assertIsNone(finance_db.get_budget_item_by_id(rent))
         self.assertFalse(finance_db.toggle_budget_item_active(9999))
 
+    def test_edit_keeps_position_and_reorder_persists(self):
+        a = finance_db.upsert_budget_item({"category": "expense", "name": "A", "amount": 1})
+        b = finance_db.upsert_budget_item({"category": "expense", "name": "B", "amount": 2})
+        c = finance_db.upsert_budget_item({"category": "expense", "name": "C", "amount": 3})
+        names = lambda: [i["name"] for i in finance_db.get_budget_items("expense")]
+        self.assertEqual(names(), ["A", "B", "C"])  # new items append to the end
+
+        # Editing (payload has no sort_order) must not move the item
+        finance_db.upsert_budget_item({"id": b, "category": "expense", "name": "B2", "amount": 20})
+        self.assertEqual(names(), ["A", "B2", "C"])
+
+        finance_db.reorder_budget_items([c, a, b])
+        self.assertEqual(names(), ["C", "A", "B2"])
+        finance_db.upsert_budget_item({"id": b, "category": "expense", "name": "B3", "amount": 21})
+        self.assertEqual(names(), ["C", "A", "B3"])
+
     def test_budget_summary_ignores_inactive_and_splits_pretax(self):
         finance_db.upsert_budget_item({"category": "income", "name": "Salary", "amount": 5000, "tax_status": "post-tax"})
         finance_db.upsert_budget_item({"category": "income", "name": "Gross 401k", "amount": 1000, "tax_status": "pre-tax"})

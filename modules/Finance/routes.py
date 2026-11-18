@@ -19,6 +19,7 @@ from .db import (
     upsert_budget_item,
     delete_budget_item,
     toggle_budget_item_active,
+    reorder_budget_items,
     get_budget_summary,
     deduplicate_database_accounts
 )
@@ -376,6 +377,20 @@ def api_save_budget_item():
             "message": "Budget item saved successfully.",
             "item_id": item_id
         })
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@finance_bp.route("/api/finance/budget/reorder", methods=["POST"])
+def api_reorder_budget_items():
+    """Saves a manual ordering. Body: {"ids": [3, 1, 2]} (ids in desired display order)."""
+    payload = request.get_json(silent=True) or {}
+    ids = payload.get("ids")
+    if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+        return jsonify({"success": False, "error": "ids must be a list of integers."}), 400
+    try:
+        reorder_budget_items(ids)
+        return jsonify({"success": True, "message": "Order saved."})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 

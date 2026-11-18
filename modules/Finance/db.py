@@ -843,7 +843,8 @@ def upsert_budget_item(item):
     if isinstance(details_json, dict):
         details_json = json.dumps(details_json)
     is_active = int(item.get("is_active", 1))
-    sort_order = int(item.get("sort_order", 0))
+    # None => keep the existing position on edit / append to the end on create
+    sort_order = int(item["sort_order"]) if item.get("sort_order") is not None else None
 
     with get_connection() as conn:
         cursor = conn.cursor()
@@ -861,7 +862,7 @@ def upsert_budget_item(item):
                     notes = ?,
                     details_json = COALESCE(?, details_json),
                     is_active = ?,
-                    sort_order = ?,
+                    sort_order = COALESCE(?, sort_order),
                     updated_at = ?
                 WHERE id = ?;
             """, (
@@ -872,6 +873,12 @@ def upsert_budget_item(item):
             conn.commit()
             return item_id
         else:
+            if sort_order is None:
+                cursor.execute(
+                    "SELECT COALESCE(MAX(sort_order), -1) + 1 FROM budget_items WHERE category = ?;",
+                    (category,)
+                )
+                sort_order = cursor.fetchone()[0]
             cursor.execute("""
                 INSERT INTO budget_items (
                     category, name, amount, frequency, raw_amount,
@@ -885,6 +892,16 @@ def upsert_budget_item(item):
             ))
             conn.commit()
             return cursor.lastrowid
+
+
+def reorder_budget_items(ordered_ids):
+    """Persists a manual ordering: each id gets sort_order equal to its index in the list."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        for position, item_id in enumerate(ordered_ids):
+            cursor.execute("UPDATE budget_items SET sort_order = ? WHERE id = ?;", (position, int(item_id)))
+        conn.commit()
+    return True
 
 
 def delete_budget_item(item_id):

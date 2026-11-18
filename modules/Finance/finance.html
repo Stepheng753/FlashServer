@@ -1140,6 +1140,26 @@
       transform: translateY(-1px);
     }
 
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 2px;
+      margin-left: -6px;
+      user-select: none;
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:hover {
+      opacity: 1;
+    }
+
+    .budget-item-row.dragging {
+      opacity: 0.4;
+    }
+
     .budget-item-row.inactive {
       opacity: 0.5;
       filter: grayscale(0.5);
@@ -1804,12 +1824,12 @@
         </div>
       </a>
       <div class="nav-actions">
-        <a href="/docs" class="nav-btn" title="View Swagger API Documentation">Docs</a>
-        <a href="/tutoring" class="nav-btn" title="Open Tutoring Calculator Console">Tutoring Calc</a>
-        <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
         <a href="/todo" class="nav-btn" title="Crossroads To-Do Board">To Do</a>
+        <a href="/monitoring" class="nav-btn" title="Flash Server Monitoring">System Monitor</a>
+        <a href="/tutoring" class="nav-btn" title="Open Tutoring Calculator Console">Tutoring Calc</a>
         <a href="/invoices" class="nav-btn" title="Invoice Generator & History">Invoices</a>
         <a href="/finance" class="nav-btn active" title="Financial Dashboard & SimpleFIN">Finance</a>
+        <a href="/docs" class="nav-btn" title="View Swagger API Documentation">Docs</a>
         <button id="theme-toggle" class="nav-btn" style="cursor: pointer;" aria-label="Toggle Theme"
           title="Toggle Theme">
           <img src="/static/day-and-night.svg" alt="Theme" class="theme-icon" />
@@ -2513,7 +2533,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           <div class="form-group">
             <label for="bgt-category">Category</label>
-            <select id="bgt-category" class="form-control">
+            <select id="bgt-category" class="form-control" onchange="updateBudgetDueVisibility()">
               <option value="income">Income Stream</option>
               <option value="expense">Expense / Recurring Bill</option>
             </select>
@@ -2535,9 +2555,10 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           <div class="form-group">
-            <label for="bgt-amount">Monthly Normalized ($) *</label>
-            <input type="number" step="0.01" id="bgt-amount" class="form-control" placeholder="3227.97" required />
-            <div class="form-help">Amount budgeted per calendar month.</div>
+            <label for="bgt-raw-amount">Amount per Payment ($) *</label>
+            <input type="number" step="0.01" id="bgt-raw-amount" class="form-control" placeholder="2048.27"
+              oninput="handleFrequencyChange()" required />
+            <div class="form-help">Monthly equivalent: <strong id="bgt-monthly-preview">$0.00</strong></div>
           </div>
           <div class="form-group">
             <label for="bgt-frequency">Frequency / Schedule</label>
@@ -2549,16 +2570,12 @@
             </select>
           </div>
         </div>
+        <!-- Calculated monthly amount (derived from amount + frequency) -->
+        <input type="hidden" id="bgt-amount" />
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-          <div class="form-group">
-            <label for="bgt-raw-amount">Raw Amount / Paycheck ($)</label>
-            <input type="number" step="0.01" id="bgt-raw-amount" class="form-control" placeholder="2048.27" />
-          </div>
-          <div class="form-group">
-            <label for="bgt-due-date">Due Date / Payday</label>
-            <input type="text" id="bgt-due-date" class="form-control" placeholder="e.g. 1st of month, 9th, Friday" />
-          </div>
+        <div class="form-group" id="bgt-due-group">
+          <label for="bgt-due-date">Due Date</label>
+          <input type="text" id="bgt-due-date" class="form-control" placeholder="e.g. 1st of month, 9th" />
         </div>
 
         <div class="form-group">
@@ -2845,7 +2862,8 @@
           const inactiveClass = item.is_active ? '' : 'inactive';
 
           return `
-            <div class="budget-item-row ${inactiveClass}">
+            <div class="budget-item-row ${inactiveClass}" data-id="${item.id}">
+              <span class="drag-handle" title="Drag to reorder"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>
               <div class="budget-item-left">
                 <div class="budget-item-name-row">
                   <span class="budget-item-name">${escapeHtml(item.name)}</span>
@@ -2918,7 +2936,8 @@
           ` : `<span class="budget-item-name">${escapeHtml(item.name)}</span>`;
 
           return `
-            <div class="budget-item-row ${inactiveClass}">
+            <div class="budget-item-row ${inactiveClass}" data-id="${item.id}">
+              <span class="drag-handle" title="Drag to reorder"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>
               <div class="budget-item-left">
                 <div class="budget-item-name-row">
                   ${nameHtml}
@@ -3100,10 +3119,11 @@
       document.getElementById('bgt-category').value = type;
       document.getElementById('bgt-tax-status').value = type === 'income' ? 'post-tax' : 'post-tax';
       document.getElementById('bgt-name').value = '';
-      document.getElementById('bgt-amount').value = '';
       document.getElementById('bgt-frequency').value = 'monthly';
       document.getElementById('bgt-raw-amount').value = '';
       document.getElementById('bgt-due-date').value = type === 'expense' ? '1st of month' : '';
+      handleFrequencyChange();
+      updateBudgetDueVisibility();
       document.getElementById('bgt-portal-url').value = '';
       document.getElementById('bgt-notes').value = '';
       document.getElementById('budget-modal').classList.add('open');
@@ -3115,10 +3135,11 @@
       document.getElementById('bgt-category').value = item.category;
       document.getElementById('bgt-tax-status').value = item.tax_status || 'post-tax';
       document.getElementById('bgt-name').value = item.name;
-      document.getElementById('bgt-amount').value = item.amount;
       document.getElementById('bgt-frequency').value = item.frequency || 'monthly';
       document.getElementById('bgt-raw-amount').value = item.raw_amount || item.amount;
       document.getElementById('bgt-due-date').value = item.due_date || '';
+      handleFrequencyChange();
+      updateBudgetDueVisibility();
       document.getElementById('bgt-portal-url').value = item.portal_url || '';
       document.getElementById('bgt-notes').value = item.notes || '';
       document.getElementById('budget-modal').classList.add('open');
@@ -3128,28 +3149,93 @@
       document.getElementById('budget-modal').classList.remove('open');
     }
 
+    // Drag-and-drop manual ordering for income / expense lists
+    function initBudgetReorder(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container || container.dataset.reorderReady) return;
+      container.dataset.reorderReady = '1';
+      let dragEl = null;
+
+      // Only start a drag from the handle (keeps links/buttons/text selection working)
+      container.addEventListener('mousedown', (e) => {
+        const row = e.target.closest('.budget-item-row');
+        if (row) row.draggable = !!e.target.closest('.drag-handle');
+      });
+      container.addEventListener('dragstart', (e) => {
+        dragEl = e.target.closest('.budget-item-row');
+        if (!dragEl) return;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', dragEl.dataset.id);
+        setTimeout(() => dragEl && dragEl.classList.add('dragging'), 0);
+      });
+      container.addEventListener('dragover', (e) => {
+        if (!dragEl) return;
+        e.preventDefault();
+        const rows = [...container.querySelectorAll('.budget-item-row:not(.dragging)')];
+        const after = rows.find(r => {
+          const box = r.getBoundingClientRect();
+          return e.clientY < box.top + box.height / 2;
+        });
+        if (after) container.insertBefore(dragEl, after);
+        else container.appendChild(dragEl);
+      });
+      container.addEventListener('drop', (e) => e.preventDefault());
+      container.addEventListener('dragend', async () => {
+        if (!dragEl) return;
+        dragEl.classList.remove('dragging');
+        dragEl.draggable = false;
+        dragEl = null;
+        const ids = [...container.querySelectorAll('.budget-item-row')].map(r => parseInt(r.dataset.id));
+        try {
+          const res = await fetch('/api/finance/budget/reorder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids })
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || 'Failed to save order');
+        } catch (err) {
+          showToast('Could not save order: ' + err.message, 'error');
+          loadBudgetSummary();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initBudgetReorder('budget-incomes-list');
+      initBudgetReorder('budget-expenses-list');
+    });
+
+    // Due date only applies to expenses
+    function updateBudgetDueVisibility() {
+      const isExpense = document.getElementById('bgt-category').value === 'expense';
+      document.getElementById('bgt-due-group').style.display = isExpense ? '' : 'none';
+    }
+
+    // Monthly amount is always calculated from the per-payment amount and frequency
     function handleFrequencyChange() {
       const freq = document.getElementById('bgt-frequency').value;
       const raw = parseFloat(document.getElementById('bgt-raw-amount').value);
-      if (!raw || isNaN(raw)) return;
-
-      let normalized = raw;
-      if (freq === 'biweekly') normalized = raw * 26.0 / 12.0;
-      else if (freq === 'weekly') normalized = raw * 52.0 / 12.0;
-      else if (freq === 'annual') normalized = raw / 12.0;
+      let normalized = isNaN(raw) ? 0 : raw;
+      if (freq === 'biweekly') normalized = normalized * 26.0 / 12.0;
+      else if (freq === 'weekly') normalized = normalized * 52.0 / 12.0;
+      else if (freq === 'annual') normalized = normalized / 12.0;
 
       document.getElementById('bgt-amount').value = normalized.toFixed(2);
+      document.getElementById('bgt-monthly-preview').innerText =
+        '$' + normalized.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     async function saveBudgetItem() {
       const name = document.getElementById('bgt-name').value.trim();
+      handleFrequencyChange();
       const amount = parseFloat(document.getElementById('bgt-amount').value);
       if (!name) {
         showToast('Please provide a name', 'error');
         return;
       }
-      if (isNaN(amount)) {
-        showToast('Please enter a valid monthly amount', 'error');
+      if (isNaN(parseFloat(document.getElementById('bgt-raw-amount').value))) {
+        showToast('Please enter a valid amount', 'error');
         return;
       }
 
@@ -3161,8 +3247,10 @@
         name: name,
         amount: amount,
         frequency: document.getElementById('bgt-frequency').value,
-        raw_amount: parseFloat(document.getElementById('bgt-raw-amount').value) || amount,
-        due_date: document.getElementById('bgt-due-date').value.trim(),
+        raw_amount: parseFloat(document.getElementById('bgt-raw-amount').value),
+        due_date: document.getElementById('bgt-category').value === 'expense'
+          ? document.getElementById('bgt-due-date').value.trim()
+          : '',
         portal_url: document.getElementById('bgt-portal-url').value.trim(),
         notes: document.getElementById('bgt-notes').value.trim()
       };
