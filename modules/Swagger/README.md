@@ -8,7 +8,7 @@ Accessible at `http://localhost:5000/` or `http://localhost:5000/docs`.
 
 ## 1. Features & Architecture
 
-* **Interactive Swagger UI**: Custom-branded Swagger UI interface rendered at root `/` and `/docs`, matching `/static/shared.css` with dark mode support.
+* **Interactive Swagger UI**: Custom-branded Swagger UI interface rendered at `/docs` (the root `/` redirects to `/todo`), matching `/static/shared.css` with dark mode support.
 * **Unified OpenAPI 3.0 Schema**: Dynamically exposes `/openapi.json` containing complete endpoints, request bodies, query parameters, responses, and schemas across all server modules:
   * **Monitoring**: Hardware telemetry, processes, storage, services, and diagnostic tests.
   * **Finance**: SimpleFIN sync, accounts, budget, and net worth history.
@@ -24,8 +24,8 @@ Accessible at `http://localhost:5000/` or `http://localhost:5000/docs`.
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `/` | `GET` | Main landing page rendering Swagger UI. |
-| `/docs` | `GET` | Direct alias for the Swagger UI documentation console. |
+| `/` | `GET` | Redirects to the To-Do board (`/todo`). |
+| `/docs` | `GET` | Swagger UI documentation console. |
 | `/openapi.json` | `GET` | Machine-readable OpenAPI 3.0 specification JSON schema. |
 
 ---

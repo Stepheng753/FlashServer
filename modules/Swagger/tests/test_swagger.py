@@ -126,12 +126,16 @@ class TestSwaggerRoutes(unittest.TestCase):
         self.assertEqual(self.client.get("/").status_code, 401)
         self.assertEqual(self.client.get("/openapi.json").status_code, 401)
 
-    def test_ui_served_at_root_and_docs(self):
-        for path in ("/", "/docs"):
-            resp = self.client.get(path, headers=self.headers)
-            self.assertEqual(resp.status_code, 200, path)
-            self.assertIn(b"swagger-ui", resp.data.lower())
-            self.assertIn(b"/static/shared.css", resp.data)
+    def test_ui_served_at_docs(self):
+        resp = self.client.get("/docs", headers=self.headers)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"swagger-ui", resp.data.lower())
+        self.assertIn(b"/static/shared.css", resp.data)
+
+    def test_root_redirects_to_todo(self):
+        resp = self.client.get("/", headers=self.headers)
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp.headers["Location"].endswith("/todo"))
 
     def test_openapi_json_matches_spec(self):
         for path in ("/openapi.json", "/swagger.json"):
@@ -146,7 +150,7 @@ class TestSwaggerRoutes(unittest.TestCase):
         resp.close()
 
     def test_assets_referenced_by_ui_exist(self):
-        for asset in re.findall(rb'"(/static/[^"]+)"', self.client.get("/", headers=self.headers).data):
+        for asset in re.findall(rb'"(/static/[^"]+)"', self.client.get("/docs", headers=self.headers).data):
             resp = self.client.get(asset.decode(), headers=self.headers)
             self.assertEqual(resp.status_code, 200, asset)
             resp.close()

@@ -42,7 +42,7 @@ def get_auth_credentials():
 
 def check_auth():
     # Only allow OAuth callback to complete if external redirect occurs
-    # All Swagger docs (/ and /docs and /openapi.json) are strictly password protected
+    # All Swagger docs (/docs and /openapi.json; / redirects to /todo) are strictly password protected
     if request.path in ['/login_oauth', '/TutoringCalculator/login_oauth'] and 'code' in request.args:
         return None
 

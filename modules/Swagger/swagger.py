@@ -1,6 +1,6 @@
 import json
 import os
-from flask import Blueprint, jsonify, render_template_string, send_from_directory
+from flask import Blueprint, jsonify, redirect, render_template_string, send_from_directory
 
 swagger_bp = Blueprint('swagger', __name__)
 
@@ -1825,6 +1825,25 @@ OPENAPI_SPEC = {
                 }
             }
         },
+        "/api/finance/budget/reorder": {
+            "post": {
+                "tags": ["Finance"],
+                "summary": "Reorder Budget Items",
+                "description": "Persists a manual ordering. Each id gets a position equal to its index in the list.",
+                "requestBody": {
+                    "required": True,
+                    "content": {"application/json": {"schema": {
+                        "type": "object",
+                        "required": ["ids"],
+                        "properties": {"ids": {"type": "array", "items": {"type": "integer"}, "example": [3, 1, 2]}}
+                    }}}
+                },
+                "responses": {
+                    "200": {"description": "Order saved."},
+                    "400": {"description": "ids must be a list of integers."}
+                }
+            }
+        },
         "/tutoring": {
             "get": {
                 "tags": ["Tutoring Calculator"],
@@ -2683,6 +2702,11 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
 
 
 @swagger_bp.route("/")
+def root_redirect():
+    """The site root lands on the To-Do board; API docs live at /docs."""
+    return redirect("/todo")
+
+
 @swagger_bp.route("/docs")
 def swagger_ui():
     return render_template_string(SWAGGER_HTML_TEMPLATE)
