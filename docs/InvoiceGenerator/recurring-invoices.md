@@ -45,6 +45,8 @@ Response:
 
 Both `GET` and `POST` are accepted on the route.
 
+Generated invoices remember their preset, so the send window is pre-filled from its saved email fields. An `auto_status` of `sent` only sets the status; it does not email anything.
+
 ---
 
 ## 3. Cron

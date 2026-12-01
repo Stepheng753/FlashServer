@@ -52,6 +52,10 @@ def init_db():
             );
         """)
 
+        cursor.execute("PRAGMA table_info(sender_profiles);")
+        if "email_signature" not in [r["name"] for r in cursor.fetchall()]:
+            cursor.execute("ALTER TABLE sender_profiles ADD COLUMN email_signature TEXT DEFAULT '';")
+
         # 2. Clients
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS clients (
@@ -113,6 +117,10 @@ def init_db():
         if "last_generated_date" not in preset_cols:
             cursor.execute("ALTER TABLE client_presets ADD COLUMN last_generated_date TEXT DEFAULT '';")
 
+        for col in ("email_to", "email_cc", "email_subject", "email_message"):
+            if col not in preset_cols:
+                cursor.execute(f"ALTER TABLE client_presets ADD COLUMN {col} TEXT DEFAULT '';")
+
         # 4. Invoices
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS invoices (
@@ -159,6 +167,11 @@ def init_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_invoices_issue ON invoices(issue_date);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_invoices_due ON invoices(due_date);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id);")
+        # Remembers which preset generated an invoice, to pre-fill its email draft
+        cursor.execute("PRAGMA table_info(invoices);")
+        if "preset_id" not in [r["name"] for r in cursor.fetchall()]:
+            cursor.execute("ALTER TABLE invoices ADD COLUMN preset_id INTEGER;")
+
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_client_presets_client ON client_presets(client_id);")
 
         conn.commit()
@@ -213,7 +226,8 @@ def get_sender_by_id(sender_id):
 
 
 def add_sender(name, email="", phone="", address="", website="",
-               payment_instructions="", default_notes="", is_default=0):
+               payment_instructions="", default_notes="", is_default=0,
+               email_signature=""):
     """Adds a new sender profile."""
     now_iso = datetime.now(APP_TIMEZONE).isoformat()
     with get_connection() as conn:
@@ -224,8 +238,8 @@ def add_sender(name, email="", phone="", address="", website="",
             INSERT INTO sender_profiles (
                 name, email, phone, address, website,
                 payment_instructions, default_notes, is_default,
-                created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                created_at, updated_at, email_signature
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (
             name.strip(),
             email.strip(),
@@ -236,14 +250,16 @@ def add_sender(name, email="", phone="", address="", website="",
             default_notes.strip(),
             1 if is_default else 0,
             now_iso,
-            now_iso
+            now_iso,
+            (email_signature or "").strip()
         ))
         conn.commit()
         return cursor.lastrowid
 
 
 def update_sender(sender_id, name, email="", phone="", address="", website="",
-                  payment_instructions="", default_notes="", is_default=0):
+                  payment_instructions="", default_notes="", is_default=0,
+                  email_signature=""):
     """Updates an existing sender profile."""
     now_iso = datetime.now(APP_TIMEZONE).isoformat()
     with get_connection() as conn:
@@ -260,7 +276,8 @@ def update_sender(sender_id, name, email="", phone="", address="", website="",
                 payment_instructions = ?,
                 default_notes = ?,
                 is_default = ?,
-                updated_at = ?
+                updated_at = ?,
+                email_signature = ?
             WHERE id = ?;
         """, (
             name.strip(),
@@ -272,6 +289,7 @@ def update_sender(sender_id, name, email="", phone="", address="", website="",
             default_notes.strip(),
             1 if is_default else 0,
             now_iso,
+            (email_signature or "").strip(),
             sender_id
         ))
         conn.commit()
@@ -461,7 +479,8 @@ def get_preset_by_id(preset_id):
 def add_preset(client_id, preset_name, default_due_days=14, items=None, notes="",
                discount_amount=0.0, tax_rate=0.0, payment_instructions="",
                is_recurring=0, recurrence_type="monthly", recurrence_day=1,
-               recurrence_start_date="", sender_id=None, auto_status="draft"):
+               recurrence_start_date="", sender_id=None, auto_status="draft",
+               email_to="", email_cc="", email_subject="", email_message=""):
     """Saves a line-item preset for a client with optional automated recurring schedule."""
     if items is None:
         items = []
@@ -481,8 +500,8 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
                 client_id, preset_name, default_due_days, items_json, notes,
                 discount_amount, tax_rate, payment_instructions, created_at,
                 is_recurring, recurrence_type, recurrence_day, recurrence_start_date,
-                sender_id, auto_status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                sender_id, auto_status, email_to, email_cc, email_subject, email_message
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (
             client_id,
             preset_name.strip(),
@@ -498,7 +517,11 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
             int(recurrence_day or 1),
             (recurrence_start_date or "").strip(),
             sender_id,
-            (auto_status or "draft").strip()
+            (auto_status or "draft").strip(),
+            (email_to or "").strip(),
+            (email_cc or "").strip(),
+            (email_subject or "").strip(),
+            (email_message or "").strip()
         ))
         conn.commit()
         return cursor.lastrowid
@@ -507,7 +530,8 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
 def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes="",
                   discount_amount=0.0, tax_rate=0.0, payment_instructions="",
                   is_recurring=0, recurrence_type="monthly", recurrence_day=1,
-                  recurrence_start_date="", sender_id=None, auto_status="draft"):
+                  recurrence_start_date="", sender_id=None, auto_status="draft",
+                  email_to="", email_cc="", email_subject="", email_message=""):
     """Updates an existing preset record including its line items and recurring rules."""
     if items is None:
         items = []
@@ -535,7 +559,11 @@ def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes
                 recurrence_day = ?,
                 recurrence_start_date = ?,
                 sender_id = ?,
-                auto_status = ?
+                auto_status = ?,
+                email_to = ?,
+                email_cc = ?,
+                email_subject = ?,
+                email_message = ?
             WHERE id = ?;
         """, (
             preset_name.strip(),
@@ -551,6 +579,10 @@ def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes
             (recurrence_start_date or "").strip(),
             sender_id,
             (auto_status or "draft").strip(),
+            (email_to or "").strip(),
+            (email_cc or "").strip(),
+            (email_subject or "").strip(),
+            (email_message or "").strip(),
             preset_id
         ))
         conn.commit()
@@ -688,6 +720,7 @@ def process_recurring_invoices(target_date=None):
                 "sender_name": sender_name,
                 "client_id": client["id"],
                 "client_name": client["name"],
+                "preset_id": p["id"],
                 "issue_date": date_str,
                 "due_date": due_date.strftime("%Y-%m-%d"),
                 "status": p.get("auto_status") or "draft",
@@ -719,6 +752,29 @@ def process_recurring_invoices(target_date=None):
         "created_count": len(created_invoices),
         "invoices": created_invoices
     }
+
+
+def get_email_preset_for_invoice(invoice):
+    """
+    Returns the preset whose saved email fields should pre-fill this invoice's draft.
+    Uses the preset that generated it; otherwise the only preset for the same client
+    and sender that has email fields (recurring ones take priority). None if ambiguous.
+    """
+    if invoice.get("preset_id"):
+        preset = get_preset_by_id(invoice["preset_id"])
+        if preset:
+            return preset
+
+    if not invoice.get("client_id"):
+        return None
+
+    candidates = [
+        p for p in get_presets_by_client(invoice["client_id"])
+        if p.get("sender_id") in (None, invoice.get("sender_id"))
+        and any(p.get(k) for k in ("email_to", "email_cc", "email_subject", "email_message"))
+    ]
+    candidates = [p for p in candidates if p.get("is_recurring")] or candidates
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def delete_preset(preset_id):
@@ -1005,8 +1061,8 @@ def create_invoice(data):
                 issue_date, due_date, status,
                 subtotal, discount_amount, tax_rate, total_amount,
                 payment_instructions, notes,
-                created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                created_at, updated_at, preset_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (
             invoice_number,
             sender_id,
@@ -1025,7 +1081,8 @@ def create_invoice(data):
             payment_instructions,
             notes,
             now_iso,
-            now_iso
+            now_iso,
+            data.get("preset_id")
         ))
         invoice_id = cursor.lastrowid
 

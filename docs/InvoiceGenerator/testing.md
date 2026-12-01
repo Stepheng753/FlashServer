@@ -10,6 +10,10 @@ Tests: [modules/InvoiceGenerator/tests/](../../modules/InvoiceGenerator/tests/)
 
 These use the real `data/invoices.db`. `test_invoices.py` covers sender, client and preset CRUD, the invoice lifecycle, PDF bytes, the REST API, and recurring generation; its tests are numbered because later ones build on earlier data. `test_integration.py` uses the real app (credentials from `config/secrets.json`) to check pages, the summary endpoint, and the OpenAPI listing. Avoid running them while you are entering real invoices.
 
+## `test_invoice_email.py` (temporary database)
+
+Covers email draft pre-filling, preset email fields, the PDF attachment, status changes and rejected requests. Gmail is mocked, so nothing is sent.
+
 ## `test_invoice_isolated.py` (temporary database)
 
 Patches `modules.InvoiceGenerator.db.DB_PATH` to a temporary file, so it never touches `data/invoices.db`. Routes use a Flask app that only registers `invoice_bp`.

@@ -1371,6 +1371,49 @@ OPENAPI_SPEC = {
                 }
             }
         },
+        "/api/invoices/{invoice_id}/email": {
+            "get": {
+                "tags": ["Invoices"],
+                "summary": "Get Invoice Email Draft",
+                "description": "Returns to, cc, subject, message and attachment name, pre-filled from the matching preset.",
+                "parameters": [
+                    {"name": "invoice_id", "in": "path", "required": True, "schema": {"type": "integer"}}
+                ],
+                "responses": {
+                    "200": {"description": "Email draft."},
+                    "404": {"description": "Invoice not found."}
+                }
+            },
+            "post": {
+                "tags": ["Invoices"],
+                "summary": "Email Invoice",
+                "description": "Sends a real email through Gmail with the invoice PDF attached, then marks a draft invoice as sent.",
+                "parameters": [
+                    {"name": "invoice_id", "in": "path", "required": True, "schema": {"type": "integer"}}
+                ],
+                "requestBody": {
+                    "required": True,
+                    "content": {"application/json": {"schema": {
+                        "type": "object",
+                        "required": ["to", "subject"],
+                        "properties": {
+                            "to": {"type": "string"},
+                            "cc": {"type": "string"},
+                            "subject": {"type": "string"},
+                            "message": {"type": "string"}
+                        }
+                    }}}
+                },
+                "responses": {
+                    "200": {"description": "Email sent."},
+                    "400": {"description": "Invalid address or missing subject."},
+                    "404": {"description": "Invoice not found."},
+                    "415": {"description": "Body was not JSON."},
+                    "502": {"description": "Gmail rejected the send."},
+                    "503": {"description": "Google authorization expired."}
+                }
+            }
+        },
         "/api/finance/summary": {
             "get": {
                 "tags": ["Finance"],

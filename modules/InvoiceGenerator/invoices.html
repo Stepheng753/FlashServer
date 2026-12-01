@@ -1076,6 +1076,63 @@
       margin-top: 20px;
     }
 
+    /* RICH TEXT EDITOR */
+    .rich-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .rich-toolbar button {
+      min-width: 32px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--input);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .rich-toolbar button:hover,
+    .rich-toolbar button.active {
+      border-color: var(--primary-blue);
+      color: var(--primary-blue);
+    }
+
+    .rich-editor {
+      min-height: 150px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-family: 'Times New Roman', serif;
+      font-size: small;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .rich-editor.compact {
+      min-height: 90px;
+    }
+
+    .rich-editor:focus {
+      border-color: var(--primary-blue);
+    }
+
+    .rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+    }
+
+    .rich-editor ul,
+    .rich-editor ol {
+      padding-left: 24px;
+    }
+
+    .rich-editor a {
+      color: var(--primary-blue);
+    }
+
     /* TOAST */
     .toast-container {
       position: fixed;
@@ -1725,6 +1782,11 @@
           <textarea id="modal-sender-notes" class="form-textarea" rows="2"
             placeholder="Thank you for your business!"></textarea>
         </div>
+        <div class="form-group">
+          <label class="form-label">Email Signature</label>
+          <div id="modal-sender-signature" class="form-textarea rich-editor compact" contenteditable="true"
+            data-placeholder="Added below invoice emails. You can paste your Gmail signature here."></div>
+        </div>
         <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
           <input type="checkbox" id="modal-sender-is-default" />
           <label for="modal-sender-is-default" style="font-size: 0.88rem; cursor: pointer;">Set as default sender
@@ -1953,6 +2015,37 @@
           </div>
         </div>
 
+        <!-- SAVED EMAIL DRAFT -->
+        <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-bottom: 12px;">
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px;">
+            Email Draft (pre-fills the Send window)
+          </div>
+          <div class="form-group">
+            <label class="form-label">To</label>
+            <input type="text" id="modal-preset-email-to" class="form-input"
+              placeholder="Leave blank to use the client's email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CC</label>
+            <input type="text" id="modal-preset-email-cc" class="form-input"
+              placeholder="Separate multiple addresses with commas" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" id="modal-preset-email-subject" class="form-input"
+              placeholder="Invoice {invoice_number} from {sender_name}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <div id="modal-preset-email-message" class="form-textarea rich-editor" contenteditable="true"
+              data-placeholder="Leave blank to use the default message"></div>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--text-muted); margin: 0;">
+            Filled in per invoice: {client_name} {sender_name} {invoice_number} {total} {issue_date} {due_date}
+            {month} {last_month} {year}. The sender profile's email signature is added below the message.
+          </p>
+        </div>
+
         <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 10px 0;">
           This will save current line items, discount, tax, payment instructions, terms, and optional recurring rules as
           a reusable template for the selected client.
@@ -1960,6 +2053,48 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close="modal-preset">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Preset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: SEND INVOICE EMAIL
+       =================================================================== -->
+  <div id="modal-email" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-email-title" class="modal-title">Send Invoice</h3>
+        <button type="button" class="modal-close" data-close="modal-email">&times;</button>
+      </div>
+      <form id="form-email">
+        <input type="hidden" id="modal-email-invoice-id" />
+        <div class="form-group">
+          <label class="form-label">To*</label>
+          <input type="text" id="modal-email-to" class="form-input" required placeholder="client@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">CC</label>
+          <input type="text" id="modal-email-cc" class="form-input"
+            placeholder="Separate multiple addresses with commas" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject*</label>
+          <input type="text" id="modal-email-subject" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <div id="modal-email-message" class="form-textarea rich-editor" contenteditable="true"></div>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+          Attached: <a id="modal-email-attachment" target="_blank" style="color: var(--primary-blue);"></a>
+        </p>
+        <p id="modal-email-source" style="font-size: 0.76rem; color: var(--text-muted); margin: 6px 0 0 0;"></p>
+        <div class="modal-footer">
+          <button type="button" id="btn-email-mark-sent" class="btn btn-secondary" style="margin-right: auto;"
+            title="Update the status without emailing">Mark Sent Only</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-email">Cancel</button>
+          <button type="submit" id="btn-email-send" class="btn btn-primary">Send</button>
         </div>
       </form>
     </div>
@@ -2035,6 +2170,70 @@
         document.querySelectorAll('.modal-backdrop.show').forEach(m => m.classList.remove('show'));
       }
     });
+
+    // Rich text editors: a small toolbar over each contenteditable
+    const RICH_COMMANDS = [
+      ['bold', '<b>B</b>', 'Bold (Ctrl+B)'],
+      ['italic', '<i>I</i>', 'Italic (Ctrl+I)'],
+      ['underline', '<u>U</u>', 'Underline (Ctrl+U)'],
+      ['insertUnorderedList', '&bull; List', 'Bulleted list'],
+      ['insertOrderedList', '1. List', 'Numbered list'],
+      ['createLink', 'Link', 'Add link to selected text'],
+      ['removeFormat', 'Clear', 'Clear formatting from selected text']
+    ];
+
+    function initRichEditors() {
+      document.querySelectorAll('.rich-editor').forEach(editor => {
+        const toolbar = document.createElement('div');
+        toolbar.className = 'rich-toolbar';
+        RICH_COMMANDS.forEach(([command, label, title]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.innerHTML = label;
+          button.title = title;
+          button.dataset.command = command;
+          // Keeps the text selection while clicking the button
+          button.addEventListener('mousedown', e => e.preventDefault());
+          button.addEventListener('click', () => {
+            editor.focus();
+            let value = null;
+            if (command === 'createLink') {
+              const selection = window.getSelection();
+              const range = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+              value = (prompt('Link address') || '').trim();
+              if (!value) return;
+              if (!/^(https?:|mailto:|tel:)/i.test(value)) {
+                value = value.includes('@') ? `mailto:${value}` : `https://${value}`;
+              }
+              if (range) {
+                selection.removeAllRanges();
+                selection.addRange(range);
+              }
+              if (selection.isCollapsed) {
+                document.execCommand('insertText', false, value);
+                selection.modify('extend', 'backward', 'lineboundary');
+              }
+            }
+            document.execCommand(command, false, value);
+          });
+          toolbar.appendChild(button);
+        });
+        editor.before(toolbar);
+      });
+
+      // Highlights the formats active at the cursor
+      document.addEventListener('selectionchange', () => {
+        const editor = document.activeElement;
+        if (!editor || !editor.classList.contains('rich-editor')) return;
+        editor.previousElementSibling.querySelectorAll('button').forEach(button => {
+          const command = button.dataset.command;
+          if (command !== 'createLink' && command !== 'removeFormat') {
+            button.classList.toggle('active', document.queryCommandState(command));
+          }
+        });
+      });
+    }
+    initRichEditors();
 
     // Phone formatting helper: +1 (XXX) XXX-XXXX
     function formatPhone(phone) {
@@ -2484,6 +2683,15 @@
       if (curClient) clientSelect.value = curClient;
     }
 
+    const PRESET_EMAIL_FIELDS = ['to', 'cc', 'subject'];
+
+    function setPresetEmailFields(preset) {
+      PRESET_EMAIL_FIELDS.forEach(k => {
+        document.getElementById(`modal-preset-email-${k}`).value = preset[`email_${k}`] || '';
+      });
+      document.getElementById('modal-preset-email-message').innerHTML = preset.email_message || '';
+    }
+
     function openCreatePresetModal(prefilledClientId = null) {
       populateModalPresetSelects();
       document.getElementById('modal-preset-title').textContent = 'Create Preset / Schedule';
@@ -2510,6 +2718,7 @@
       document.getElementById('modal-preset-recurrence-day-week').value = '4';
       document.getElementById('modal-preset-start-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('modal-preset-auto-status').value = 'draft';
+      setPresetEmailFields({});
 
       clearPresetModalItemRows();
       addPresetModalItemRow('', 1, 0);
@@ -2537,6 +2746,7 @@
         document.getElementById('modal-preset-tax-rate').value = Number(p.tax_rate || 0).toFixed(1);
         document.getElementById('modal-preset-payment').value = p.payment_instructions || '';
         document.getElementById('modal-preset-notes').value = p.notes || '';
+        setPresetEmailFields(p);
 
         clearPresetModalItemRows();
         let itemsList = p.items;
@@ -2950,14 +3160,12 @@
                     </svg>
                   </button>
                 ` : ''}
-                ${inv.status !== 'sent' ? `
-                  <button type="button" class="icon-btn" onclick="updateInvoiceStatus(${inv.id}, 'sent')" title="Mark as Sent">
+                <button type="button" class="icon-btn" onclick="openEmailModal(${inv.id})" title="Email Invoice">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <line x1="22" y1="2" x2="11" y2="13"></line>
                       <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                     </svg>
-                  </button>
-                ` : ''}
+                </button>
                 <button type="button" class="icon-btn danger" onclick="deleteInvoice(${inv.id})" title="Delete Invoice">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="3 6 5 6 21 6"></polyline>
@@ -3525,6 +3733,77 @@
       }
     }
 
+    // -----------------------------------------------------------------------
+    // SEND INVOICE EMAIL
+    // -----------------------------------------------------------------------
+    async function openEmailModal(id) {
+      try {
+        const res = await fetch(`/api/invoices/${id}/email`);
+        const draft = await res.json();
+        if (!res.ok) {
+          showToast(escapeHtml(draft.error || 'Failed to load email draft'), 'error');
+          return;
+        }
+        const inv = allInvoices.find(x => x.id === id);
+        document.getElementById('modal-email-title').textContent = inv ? `Send ${inv.invoice_number}` : 'Send Invoice';
+        document.getElementById('modal-email-invoice-id').value = id;
+        ['to', 'cc', 'subject'].forEach(k => {
+          document.getElementById(`modal-email-${k}`).value = draft[k] || '';
+        });
+        // Sanitized by the server
+        document.getElementById('modal-email-message').innerHTML = draft.message || '';
+        const link = document.getElementById('modal-email-attachment');
+        link.textContent = draft.attachment;
+        link.href = `/api/invoices/${id}/pdf`;
+        document.getElementById('modal-email-source').textContent =
+          draft.preset_name ? `Pre-filled from preset "${draft.preset_name}".` : '';
+        openModal('modal-email');
+      } catch (e) {
+        showToast('Error loading email draft', 'error');
+      }
+    }
+
+    document.getElementById('form-email').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = document.getElementById('btn-email-send');
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'Sending...';
+      const id = document.getElementById('modal-email-invoice-id').value;
+      const payload = {};
+      ['to', 'cc', 'subject'].forEach(k => {
+        payload[k] = document.getElementById(`modal-email-${k}`).value;
+      });
+      payload.message = document.getElementById('modal-email-message').innerHTML;
+      try {
+        const res = await fetch(`/api/invoices/${id}/email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Invoice emailed');
+          closeModal('modal-email');
+          loadInvoices();
+          loadSummary();
+        } else {
+          showToast(escapeHtml(data.error || 'Failed to send email'), 'error');
+        }
+      } catch (err) {
+        showToast('Error sending email. Check your Gmail Sent folder before retrying.', 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send';
+      }
+    });
+
+    document.getElementById('btn-email-mark-sent').addEventListener('click', async () => {
+      const id = document.getElementById('modal-email-invoice-id').value;
+      closeModal('modal-email');
+      await updateInvoiceStatus(id, 'sent');
+    });
+
     async function deleteInvoice(id) {
       if (!confirm('Are you sure you want to permanently delete this invoice record? This action cannot be undone.')) return;
       try {
@@ -3713,6 +3992,7 @@
       document.getElementById('modal-sender-title').textContent = 'Add Sender Profile';
       document.getElementById('modal-sender-id').value = '';
       document.getElementById('form-sender').reset();
+      document.getElementById('modal-sender-signature').innerHTML = '';
       openModal('modal-sender');
     });
 
@@ -3735,6 +4015,7 @@
         website: document.getElementById('modal-sender-website').value.trim(),
         payment_instructions: document.getElementById('modal-sender-payment').value.trim(),
         default_notes: document.getElementById('modal-sender-notes').value.trim(),
+        email_signature: document.getElementById('modal-sender-signature').innerHTML,
         is_default: document.getElementById('modal-sender-is-default').checked ? 1 : 0
       };
 
@@ -3831,6 +4112,10 @@
         recurrence_start_date: recStartDate,
         auto_status: autoStatus
       };
+      PRESET_EMAIL_FIELDS.forEach(k => {
+        payload[`email_${k}`] = document.getElementById(`modal-preset-email-${k}`).value.trim();
+      });
+      payload.email_message = document.getElementById('modal-preset-email-message').innerHTML;
 
       const presetId = document.getElementById('modal-preset-id').value;
       const url = presetId ? `/api/invoices/presets/${presetId}` : '/api/invoices/presets';
@@ -3882,6 +4167,7 @@
       document.getElementById('modal-sender-website').value = s.website || '';
       document.getElementById('modal-sender-payment').value = s.payment_instructions || '';
       document.getElementById('modal-sender-notes').value = s.default_notes || '';
+      document.getElementById('modal-sender-signature').innerHTML = s.email_signature || '';
       document.getElementById('modal-sender-is-default').checked = !!s.is_default;
       openModal('modal-sender');
     }

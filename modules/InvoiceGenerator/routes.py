@@ -30,9 +30,12 @@ from .db import (
     get_invoices_summary,
     format_phone,
     process_recurring_invoices,
-    get_recurring_presets
+    get_recurring_presets,
+    get_email_preset_for_invoice
 )
 from .pdf import generate_invoice_pdf
+from .richtext import to_html
+from .mailer import build_draft, send_invoice_email, pdf_filename, EmailAuthError
 from .calendar_hours import calculate_hours, list_calendars, CalendarAuthError, RANGE_KEYS
 
 invoice_bp = Blueprint('invoices', __name__, template_folder='.')
@@ -161,7 +164,8 @@ def api_add_sender():
         website=data.get("website", ""),
         payment_instructions=data.get("payment_instructions", ""),
         default_notes=data.get("default_notes", ""),
-        is_default=1 if data.get("is_default") else 0
+        is_default=1 if data.get("is_default") else 0,
+        email_signature=to_html(data.get("email_signature", ""))
     )
     return jsonify({"success": True, "sender_id": new_id}), 201
 
@@ -183,7 +187,8 @@ def api_update_sender(sender_id):
         website=data.get("website", ""),
         payment_instructions=data.get("payment_instructions", ""),
         default_notes=data.get("default_notes", ""),
-        is_default=1 if data.get("is_default") else 0
+        is_default=1 if data.get("is_default") else 0,
+        email_signature=to_html(data.get("email_signature", ""))
     )
     if not success:
         return jsonify({"error": "Sender profile not found"}), 404
@@ -300,6 +305,13 @@ def api_get_client_presets(client_id):
     return jsonify(get_presets_by_client(client_id))
 
 
+def _email_fields(data):
+    """Saved email draft fields from a preset payload."""
+    fields = {k: data.get(k, "") for k in ("email_to", "email_cc", "email_subject")}
+    fields["email_message"] = to_html(data.get("email_message", ""))
+    return fields
+
+
 @invoice_bp.route("/api/invoices/presets", methods=["POST"])
 def api_add_preset():
     """Saves a recurring preset for a client."""
@@ -324,7 +336,8 @@ def api_add_preset():
         recurrence_day=data.get("recurrence_day", 1),
         recurrence_start_date=data.get("recurrence_start_date", ""),
         sender_id=data.get("sender_id"),
-        auto_status=data.get("auto_status", "draft")
+        auto_status=data.get("auto_status", "draft"),
+        **_email_fields(data)
     )
     return jsonify({"success": True, "preset_id": new_id}), 201
 
@@ -351,7 +364,8 @@ def api_update_preset(preset_id):
         recurrence_day=data.get("recurrence_day", 1),
         recurrence_start_date=data.get("recurrence_start_date", ""),
         sender_id=data.get("sender_id"),
-        auto_status=data.get("auto_status", "draft")
+        auto_status=data.get("auto_status", "draft"),
+        **_email_fields(data)
     )
     if not success:
         return jsonify({"error": "Preset not found"}), 404
@@ -506,15 +520,64 @@ def api_download_pdf(invoice_id):
     if not invoice:
         abort(404, description="Invoice not found.")
 
-    pdf_buffer = generate_invoice_pdf(invoice)
-    inv_num = invoice.get("invoice_number", f"invoice_{invoice_id}")
-    client_name = invoice.get("client_name_snapshot", "Client")
-    safe_client = "".join(c for c in client_name if c.isalnum() or c in (" ", "-", "_")).strip()
-    filename = f"{inv_num} - {safe_client}.pdf" if safe_client else f"{inv_num}.pdf"
-
     return send_file(
-        pdf_buffer,
+        generate_invoice_pdf(invoice),
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=filename
+        download_name=pdf_filename(invoice)
     )
+
+
+# ---------------------------------------------------------------------------
+# EMAIL
+# ---------------------------------------------------------------------------
+
+@invoice_bp.route("/api/invoices/<int:invoice_id>/email", methods=["GET"])
+def api_get_email_draft(invoice_id):
+    """Returns the pre-filled email draft for an invoice."""
+    invoice = get_invoice_by_id(invoice_id)
+    if not invoice:
+        return jsonify({"error": "Invoice not found"}), 404
+    client = get_client_by_id(invoice["client_id"]) if invoice.get("client_id") else None
+    invoice["current_client_email"] = client.get("email") if client else ""
+    sender = get_sender_by_id(invoice["sender_id"]) if invoice.get("sender_id") else None
+    invoice["email_signature"] = sender.get("email_signature") if sender else ""
+    return jsonify(build_draft(invoice, get_email_preset_for_invoice(invoice)))
+
+
+@invoice_bp.route("/api/invoices/<int:invoice_id>/email", methods=["POST"])
+def api_send_email(invoice_id):
+    """Emails the invoice PDF and marks a draft invoice as sent."""
+    # JSON content type only: a cross-site HTML form cannot send it without a CORS preflight
+    if not request.is_json:
+        return jsonify({"error": "Content-Type must be application/json"}), 415
+    data = request.get_json(silent=True) or {}
+    invoice = get_invoice_by_id(invoice_id)
+    if not invoice:
+        return jsonify({"error": "Invoice not found"}), 404
+
+    # The attached PDF should not read as a draft of something already sent
+    was_draft = invoice.get("status") == "draft"
+    if was_draft:
+        invoice["status"] = "sent"
+
+    try:
+        message_id = send_invoice_email(
+            invoice,
+            to=data.get("to", ""),
+            cc=data.get("cc", ""),
+            subject=data.get("subject", ""),
+            message=data.get("message", "")
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except EmailAuthError as e:
+        # Not 401: that would make the browser think the site login failed
+        return jsonify({"error": str(e)}), 503
+    except Exception as e:
+        print(f"Error sending invoice email: {e}")
+        return jsonify({"error": f"Email was not sent: {e}"}), 502
+
+    if was_draft:
+        update_invoice_status(invoice_id, "sent")
+    return jsonify({"success": True, "message_id": message_id})
