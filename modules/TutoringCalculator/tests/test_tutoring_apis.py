@@ -519,10 +519,22 @@ class TestSheetHelpers(unittest.TestCase):
         by_range = {d["range"]: d["values"] for d in batch}
         self.assertEqual(by_range["D5:D6"], [[2.0], [0.0]])
         self.assertEqual(by_range["G5:G6"], [[10.0], [0.0]])
-        self.assertEqual(by_range["B6"], [[""]])  # Ellie has 0 hours: stale status cleared
+        self.assertEqual(by_range["B6"], [[""]])  # Ellie has 0 hours and no balance: stale status cleared
         self.assertEqual(result["total_balance"], "$130.00")
         self.assertEqual([s["name"] for s in result["updated_students"]], ["Elijah Dinh", "Ellie Hoang"])
         self.assertEqual(result["updated_students"][0]["total"], "$130")
+
+    def test_hours_and_balances_keeps_status_when_balance_is_owed(self):
+        svc = MagicMock()
+        svc.spreadsheets().values().get().execute.side_effect = [
+            {"values": [["Need to Pay", "Ellie Hoang"]]},
+            {"values": [["Ellie Hoang", "0", "$60", "$0", "$10", "$10"]]},
+            {"values": [["$10.00"]]},
+        ]
+        with patch(f"{DRIVE}.get_sheets_service", return_value=svc):
+            drive_sheets_api.update_sheet_hours_and_balances(MagicMock(), "sheet", {}, {"Ellie Hoang": 10.0})
+        batch = svc.spreadsheets().values().batchUpdate.call_args.kwargs["body"]["data"]
+        self.assertNotIn("B5", [d["range"] for d in batch])
 
     def test_hours_and_balances_with_no_students_skips_write(self):
         svc = MagicMock()

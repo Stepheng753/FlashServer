@@ -121,7 +121,8 @@ All Tutoring Calculator endpoints use the canonical `/api/tutoring/` prefix (wit
     * Sends an email notification to `stepheng753@gmail.com` with links to the sheet and folder.
     * Returns `sheet_url` and update breakdown.
   * `update_pay_status`:
-    * Converts blank student statuses in Column B to `"Need to Pay"`.
+    * Marks Column B `"Need to Pay"` using the same rule as texting: blank status, total balance > 0, and a name, phone number and message (hours do not matter).
+    * Clears `"Need to Pay"` / `"Not Paid"` where the total balance is 0 or less.
 
 ### `GET /api/tutoring/text-logs`
 * **Behavior**: Returns the raw text of `logs/text_messages.log`.

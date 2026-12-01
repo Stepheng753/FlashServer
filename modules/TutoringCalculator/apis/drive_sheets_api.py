@@ -309,8 +309,8 @@ def update_sheet_hours_and_balances(creds, sheet_id, hours_by_student, previous_
             "remaining_balance": rem_balance
         })
 
-        # If hours = 0, do not mark status as Need to Pay / Not Paid; clear it if already set
-        if hrs <= 0 and status.lower() in ['need to pay', 'not paid']:
+        # Clear a stale Need to Pay / Not Paid only when there are no hours and no balance
+        if hrs <= 0 and rem_balance <= 0 and status.lower() in ['need to pay', 'not paid']:
             status_clear_updates.append({"range": f"B{idx}", "values": [[""]]})
 
     total_rows = len(raw_students)
@@ -417,18 +417,42 @@ def update_sheet_hours_and_balances(creds, sheet_id, hours_by_student, previous_
     }
 
 
+def parse_payment_row(row):
+    """Parses a student row read from columns B to L."""
+    cell = lambda i: row[i].strip() if len(row) > i else ''
+    return {
+        "status": cell(0),
+        "student": cell(1),
+        "total_balance": parse_currency(row[6] if len(row) > 6 else 0),
+        "phone": cell(9),
+        "text": cell(10)
+    }
+
+
+def is_awaiting_notice(payment_row):
+    """
+    The one rule for both texting a student and marking them 'Need to Pay':
+    blank status, total balance > 0, and a name, phone number and message.
+    """
+    return bool(
+        not payment_row["status"]
+        and payment_row["total_balance"] > 0
+        and payment_row["student"]
+        and payment_row["phone"]
+        and payment_row["text"]
+    )
+
+
 def update_sheet_pay_status(creds, sheet_id):
     """
-    Converts blank student statuses in Column B to 'Need to Pay' for active students
-    who have hours > 0.
-    If hours == 0, does not mark the status as 'Need to Pay' / 'Not Paid',
-    and clears any existing 'Need to Pay' / 'Not Paid' status.
+    Marks Column B 'Need to Pay' for every student who is due a text (see is_awaiting_notice),
+    and clears any 'Need to Pay' / 'Not Paid' status where nothing is owed.
     """
     sheets_service = get_sheets_service(creds)
 
     result = sheets_service.spreadsheets().values().get(
         spreadsheetId=sheet_id,
-        range='B5:D'
+        range='B5:L'
     ).execute()
     rows = result.get('values', [])
 
@@ -436,22 +460,15 @@ def update_sheet_pay_status(creds, sheet_id):
     updated_count = 0
 
     for idx, row in enumerate(rows, start=5):
-        status = row[0].strip() if len(row) > 0 else ''
-        student_name = row[1].strip() if len(row) > 1 else ''
-        hours_raw = row[2] if len(row) > 2 else 0
-
-        if not is_valid_student_name(student_name):
+        payment = parse_payment_row(row)
+        if not is_valid_student_name(payment["student"]):
             break
 
-        hrs = parse_hours(hours_raw)
-
-        if student_name:
-            if hrs > 0 and not status:
-                status_updates.append({"range": f"B{idx}", "values": [["Need to Pay"]]})
-                updated_count += 1
-            elif hrs <= 0 and status.lower() in ['need to pay', 'not paid']:
-                # If hours are 0, do not mark as Not Paid / Need to Pay; clear if set
-                status_updates.append({"range": f"B{idx}", "values": [[""]]})
+        if is_awaiting_notice(payment):
+            status_updates.append({"range": f"B{idx}", "values": [["Need to Pay"]]})
+            updated_count += 1
+        elif payment["total_balance"] <= 0 and payment["status"].lower() in ['need to pay', 'not paid']:
+            status_updates.append({"range": f"B{idx}", "values": [[""]]})
 
     if status_updates:
         batch_body = {
@@ -482,7 +499,7 @@ def get_pending_text_recipients(creds, sheet_id):
     """
     Checks sheet title for CALCULATED.
     If CALCULATED is present, returns pending approval status.
-    If approved (no CALCULATED), returns list of students with Total Balance > 0 and blank status.
+    If approved (no CALCULATED), returns the students matching is_awaiting_notice.
     """
     meta = get_sheet_details(creds, sheet_id)
     title = meta.get('name', '')
@@ -507,26 +524,17 @@ def get_pending_text_recipients(creds, sheet_id):
         if len(row) < 2:
             break
 
-        status = row[0].strip() if len(row) > 0 else ''
-        student = row[1].strip() if len(row) > 1 else ''
-
-        if not is_valid_student_name(student):
+        payment = parse_payment_row(row)
+        if not is_valid_student_name(payment["student"]):
             break
 
-        total_balance_raw = row[6] if len(row) > 6 else 0
-        phone = row[9].strip() if len(row) > 9 else ''
-        text_msg = row[10].strip() if len(row) > 10 else ''
-
-        total_balance = parse_currency(total_balance_raw)
-
-        # Condition: Total balance > 0 and Status is blank
-        if student and not status and total_balance > 0 and phone and text_msg:
+        if is_awaiting_notice(payment):
             recipients.append({
                 "row_num": idx,
-                "student": student,
-                "total_balance": total_balance,
-                "phone": phone,
-                "text": text_msg
+                "student": payment["student"],
+                "total_balance": payment["total_balance"],
+                "phone": payment["phone"],
+                "text": payment["text"]
             })
 
     return {

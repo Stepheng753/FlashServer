@@ -10,7 +10,7 @@ All Google (Calendar, Drive, Sheets, Gmail, OAuth) and Twilio calls are mocked w
 
 ## `test_tutoring_calc.py`
 
-Hours parsing, previous-balance status matching, pay-status handling when hours are zero, a calendar event spanning Sunday to Monday, duplicate-sheet blocking, the orchestration with `send_email` true and false, and the already-approved safeguard (see [approval-safeguard.md](approval-safeguard.md)).
+Hours parsing, previous-balance status matching, pay-status marking by the texting rule, a calendar event spanning Sunday to Monday, duplicate-sheet blocking, the orchestration with `send_email` true and false, and the already-approved safeguard (see [approval-safeguard.md](approval-safeguard.md)).
 
 ## `test_tutoring_apis.py`
 

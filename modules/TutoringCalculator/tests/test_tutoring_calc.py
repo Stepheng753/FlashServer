@@ -66,51 +66,36 @@ class TestTutoringCalculator(unittest.TestCase):
             self.assertNotIn('Michael Brower', balances)
             self.assertNotIn('Amelie Meeker', balances)
 
-    def test_update_sheet_pay_status_hours_zero_not_marked(self):
-        """Verifies that if hours = 0, status is NOT marked as Need to Pay / Not Paid."""
+    def test_update_sheet_pay_status_matches_text_recipient_rule(self):
+        """Marking follows the texting rule: blank status, balance > 0, name, phone and message."""
         mock_creds = MagicMock()
         mock_sheets_svc = MagicMock()
 
+        def row(status, name, hours, balance, phone='6195551234', text='Hi'):
+            return [status, name, hours, '$60', '$0', '$0', balance, '', '', phone, text]
+
         with patch('modules.TutoringCalculator.apis.drive_sheets_api.get_sheets_service', return_value=mock_sheets_svc):
-            # Row index starts at 5:
-            # Row 5: Elijah - 2.0 hrs, blank status -> should become 'Need to Pay'
-            # Row 6: Ellie - 0.0 hrs, blank status -> should STAY blank (not marked)
-            # Row 7: Michael - 0.0 hrs, previously marked 'Need to Pay' -> should be CLEARED
-            # Row 8: Amelie - 0.0 hrs, previously marked 'Not Paid' -> should be CLEARED
-            # Row 9: Jack - 3.0 hrs, already 'Paid' -> untouched
+            # Rows start at 5
             mock_sheets_svc.spreadsheets().values().get().execute.return_value = {
                 'values': [
-                    ['', 'Elijah Dinh', '2.0'],
-                    ['', 'Ellie Hoang', '0.0'],
-                    ['Need to Pay', 'Michael Brower', '0'],
-                    ['Not Paid', 'Amelie Meeker', '0.0'],
-                    ['Paid', 'Jack Glandorf', '3.0']
+                    row('', 'Elijah Dinh', '0.0', '$3,660.00'),            # B5: 0 hrs, old balance -> mark
+                    row('', 'Ellie Hoang', '2.0', '$120.00'),              # B6: mark
+                    row('Need to Pay', 'Michael Brower', '0', '$0.00'),    # B7: nothing owed -> clear
+                    row('Not Paid', 'Amelie Meeker', '0', '$60.00'),       # B8: still owes -> keep
+                    row('Paid', 'Jack Glandorf', '3.0', '$180.00'),        # B9: untouched
+                    row('', 'Thea Sharma', '2.0', '$0.00'),                # B10: nothing owed
+                    row('', 'Aila Wang', '2.0', '$90.00', phone=''),       # B11: no phone
+                    row('', 'Zed Zhang', '2.0', '$45.00', text=''),        # B12: no message
                 ]
             }
 
-            batch_update_mock = mock_sheets_svc.spreadsheets().values().batchUpdate()
-            batch_update_mock.execute.return_value = {}
-
             res = update_sheet_pay_status(mock_creds, 'test_sheet_id')
             self.assertEqual(res['status'], 'success')
+            self.assertEqual(res['updated_count'], 2)
 
-            # Inspect the batch update payload
-            call_args = mock_sheets_svc.spreadsheets().values().batchUpdate.call_args
-            self.assertIsNotNone(call_args)
-            body = call_args[1].get('body') or call_args[0][0]
-            updates = body.get('data', [])
-
-            # Row 5 (Elijah, hrs > 0, blank) -> 'Need to Pay'
-            # Row 7 (Michael, hrs == 0, 'Need to Pay') -> cleared ''
-            # Row 8 (Amelie, hrs == 0, 'Not Paid') -> cleared ''
-            # Row 6 (Ellie, hrs == 0, blank) -> MUST NOT BE in updates!
-            updates_by_range = {u['range']: u['values'][0][0] for u in updates}
-
-            self.assertEqual(updates_by_range.get('B5'), 'Need to Pay')
-            self.assertNotIn('B6', updates_by_range, "Ellie (0 hrs, blank) should not be marked as Need to Pay")
-            self.assertEqual(updates_by_range.get('B7'), '', "Michael (0 hrs, pre-existing Need to Pay) should be cleared")
-            self.assertEqual(updates_by_range.get('B8'), '', "Amelie (0 hrs, pre-existing Not Paid) should be cleared")
-            self.assertNotIn('B9', updates_by_range, "Jack (already Paid) should not be modified")
+            body = mock_sheets_svc.spreadsheets().values().batchUpdate.call_args[1]['body']
+            updates_by_range = {u['range']: u['values'][0][0] for u in body['data']}
+            self.assertEqual(updates_by_range, {'B5': 'Need to Pay', 'B6': 'Need to Pay', 'B7': ''})
 
     def test_update_sheet_hours_and_balances_clears_zero_hour_status(self):
         """Verifies update_sheet_hours_and_balances clears status for 0-hour students if previously marked."""

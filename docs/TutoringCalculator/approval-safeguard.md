@@ -88,9 +88,10 @@ Once the sheet title is approved (i.e. `CALCULATED` is removed), `POST /api/tuto
 
 ### 3.1. Recipient Eligibility Criteria
 A student row receives an SMS if and only if **all** of the following conditions are met:
-1. **Total Balance > $0.00** (Column J).
+1. **Total Balance > $0.00** (Column H).
 2. **Payment Status is empty** (Column B is NOT `"Paid"` and NOT `"Need to Pay"`).
 3. **Valid Phone Number** is present in Column K (E.164 formatted or 10-digit US number).
+4. **Name and message** are present (Columns C and L).
 
 ### 3.2. Personalized Message Template
 Each message is dynamically constructed with student-specific details:
@@ -111,7 +112,7 @@ Thank you!
 
 ### 3.3. Post-Dispatch State Updates
 Immediately following successful Twilio transmission:
-1. **Spreadsheet Status Update**: Column B is updated from blank to `"Need to Pay"`.
+1. **Spreadsheet Status Update**: Column B is updated from blank to `"Need to Pay"` for every student matching the rules in 3.1, whatever their hours.
 2. **Timestamping**: Column L logs the transmission timestamp and Twilio Message SID.
 3. **Local Audit Logging**: Details are written to `modules/TutoringCalculator/logs/text_messages.log`.
 
