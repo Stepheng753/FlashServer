@@ -47,7 +47,8 @@ SERVICES_MATRIX = [
         "name": "Gluetun VPN Tunnel",
         "type": "Docker",
         "port": 8000,
-        "check_url": "http://127.0.0.1:8000/v1/openvpn/status",
+        "check_type": "docker",
+        "container": "gluetun",
         "public_url": "http://127.0.0.1:8000",
         "description": "Surfshark OpenVPN network bridge for P2P security"
     },
@@ -83,9 +84,50 @@ SERVICES_MATRIX = [
         "name": "BackendServer & Calculator",
         "type": "Gunicorn / Systemd",
         "port": 5000,
-        "check_url": "http://127.0.0.1:5000/test",
+        "check_type": "unix",
+        "socket_path": "/tmp/dev_stepheng753_com_api.sock",
+        "check_path": "/test",
         "public_url": "https://dev.stepheng753.com",
         "description": "Tutoring billing API, Google Sheets sync, & Twilio dispatcher"
+    },
+    {
+        "id": "fablefest",
+        "name": "FableFest API",
+        "type": "Systemd (FastAPI)",
+        "port": 8000,
+        "check_url": "http://127.0.0.1:8000/",
+        "public_url": "https://fablefest.stepheng753.com",
+        "description": "FableFest FastAPI/uvicorn backend + static frontend"
+    },
+    {
+        "id": "lms",
+        "name": "Crossroads LMS",
+        "type": "Nginx (static)",
+        "port": 443,
+        "check_type": "nginx_site",
+        "host": "lms.crossroadstutoring.com",
+        "public_url": "https://lms.crossroadstutoring.com",
+        "description": "Crossroads Tutoring learning management site"
+    },
+    {
+        "id": "madisonlegal",
+        "name": "Madison Legal",
+        "type": "Nginx (static)",
+        "port": 443,
+        "check_type": "nginx_site",
+        "host": "madisonlegal.ai",
+        "public_url": "https://madisonlegal.ai",
+        "description": "madisonlegal.ai marketing site"
+    },
+    {
+        "id": "thanh",
+        "name": "Thanh Portfolio",
+        "type": "Nginx (static)",
+        "port": 443,
+        "check_type": "nginx_site",
+        "host": "thanh.stepheng753.com",
+        "public_url": "https://thanh.stepheng753.com",
+        "description": "Thanh portfolio site"
     },
     {
         "id": "nginx",

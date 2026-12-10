@@ -13,11 +13,15 @@ Configuration file: [modules/Monitor/config.py](../../modules/Monitor/config.py)
 | **`immich`** | Immich Photos | Docker | `2283` | HTTP `/api/server/ping` | `https://pics.stepheng753.com` | Automated mobile photo & video backup |
 | **`jellyfin`** | Jellyfin Server | Systemd | `8096` | HTTP `/System/Info/Public` | `https://vids.stepheng753.com` | Movie & TV streaming server |
 | **`qbittorrent`** | qBittorrent Web UI | Docker (Gluetun) | `9090` | HTTP `http://127.0.0.1:9090` | `http://192.168.68.55:9090` | Torrent downloader via VPN network stack |
-| **`gluetun`** | Gluetun VPN Tunnel | Docker | `8000` | HTTP `/v1/openvpn/status` | `http://127.0.0.1:8000` | Surfshark OpenVPN container bridge |
+| **`gluetun`** | Gluetun VPN Tunnel | Docker | `8000` | `docker inspect gluetun` (state + health) | `http://127.0.0.1:8000` | Surfshark OpenVPN container bridge |
 | **`n8n`** | n8n Automation | Docker | `5678` | HTTP `/healthz` | `https://n8n.stepheng753.com` | Workflow automation and webhooks |
 | **`postgres`** | PostgreSQL 16 DB | Docker | `5432` | TCP Socket | `localhost:5432` | Primary database instance |
 | **`aiu`** | AIU Platform | PM2 (Node.js) | `3000` | HTTP `http://127.0.0.1:3000` | `https://AIU.stepheng753.com` | Voice and chat platform backend |
-| **`backend`** | BackendServer | Systemd / Flask | `5000` | HTTP `/test` | `https://dev.stepheng753.com` | Tutoring billing and monitoring backend |
+| **`backend`** | BackendServer | Gunicorn / Systemd | Unix socket `/tmp/dev_stepheng753_com_api.sock` | HTTP `/test` over socket | `https://dev.stepheng753.com` | Tutoring billing and monitoring backend |
+| **`fablefest`** | FableFest API | Systemd (FastAPI) | `8000` | HTTP `/` | `https://fablefest.stepheng753.com` | FableFest backend |
+| **`lms`** | Crossroads LMS | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://lms.crossroadstutoring.com` | Static LMS site |
+| **`madisonlegal`** | Madison Legal | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://madisonlegal.ai` | Static site |
+| **`thanh`** | Thanh Portfolio | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://thanh.stepheng753.com` | Static portfolio |
 | **`nginx`** | Nginx Reverse Proxy | Systemd | `80` | TCP Socket | `https://dev.stepheng753.com` | Edge reverse proxy & SSL termination |
 | **`samba`** | Samba Windows Share | Systemd | `445` | TCP Socket | `smb://192.168.68.55/NetworkShare` | LAN file sharing for `/media/NetworkShare` |
 | **`tailscale`** | Tailscale Mesh VPN | Systemd | N/A | Interface (`tailscale0`) | `100.66.69.41` | Encrypted peer-to-peer overlay network |

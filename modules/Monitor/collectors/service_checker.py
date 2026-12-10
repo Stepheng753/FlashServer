@@ -57,6 +57,78 @@ def check_single_service(svc: dict) -> dict:
             status_class = "badge-offline"
             note = "Connection Refused / Standby"
 
+    elif check_type == "unix" and svc.get("socket_path"):
+        # Gunicorn-style apps bind to a Unix socket, not a TCP port. Do a raw HTTP GET over it.
+        sock_path = svc["socket_path"]
+        path = svc.get("check_path", "/")
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(0.5)
+            s.connect(sock_path)
+            s.sendall(f"GET {path} HTTP/1.0\r\nHost: localhost\r\nUser-Agent: FlashServer-Monitor/1.0\r\n\r\n".encode())
+            head = s.recv(64).decode("latin-1", "ignore")
+            s.close()
+            latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
+            code = int(head.split(" ")[1]) if head.startswith("HTTP/") else 0
+            if 0 < code < 500:
+                status = "online"
+                status_class = "badge-healthy"
+                note = f"HTTP {code} via socket ({latency_ms}ms)"
+            else:
+                note = f"Socket responded with {code or 'invalid reply'}"
+        except Exception:
+            note = f"Socket {sock_path} unreachable"
+
+    elif check_type == "nginx_site" and svc.get("host"):
+        # Static sites: hit local nginx over TLS with the site's SNI/Host so the right server block answers.
+        import ssl
+        import http.client
+        host = svc["host"]
+        try:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            conn = http.client.HTTPSConnection(host, 443, timeout=0.5, context=ctx)
+            # Connect to local nginx but present the site's hostname for SNI.
+            raw = socket.create_connection(("127.0.0.1", 443), timeout=0.5)
+            conn.sock = ctx.wrap_socket(raw, server_hostname=host)
+            conn.request("GET", "/", headers={"Host": host, "User-Agent": "FlashServer-Monitor/1.0"})
+            code = conn.getresponse().status
+            conn.close()
+            latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
+            if code < 500:
+                status = "online"
+                status_class = "badge-healthy"
+                note = f"HTTP {code} via nginx ({latency_ms}ms)"
+            else:
+                note = f"Nginx returned HTTP {code}"
+        except Exception:
+            note = f"Nginx site {host} unreachable"
+
+    elif check_type == "docker" and svc.get("container"):
+        # For containers whose ports are not published on the host: ask Docker for state + health.
+        import subprocess
+        try:
+            out = subprocess.run(
+                ["docker", "inspect", "-f",
+                 "{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}",
+                 svc["container"]],
+                capture_output=True, text=True, timeout=2
+            )
+            latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
+            if out.returncode != 0:
+                note = f"Container {svc['container']} not found / no docker access"
+            else:
+                state, _, health = out.stdout.strip().partition("|")
+                if state == "running" and health in ("", "healthy"):
+                    status = "online"
+                    status_class = "badge-healthy"
+                    note = f"Container running{' (healthy)' if health else ''} ({latency_ms}ms)"
+                else:
+                    note = f"Container {state}{f', {health}' if health else ''}"
+        except Exception:
+            note = "Docker CLI unavailable"
+
     elif check_type == "tcp" and port:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
