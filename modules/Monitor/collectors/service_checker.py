@@ -107,10 +107,16 @@ def check_single_service(svc: dict) -> dict:
 
     elif check_type == "docker" and svc.get("container"):
         # For containers whose ports are not published on the host: ask Docker for state + health.
+        import shutil
         import subprocess
+        # systemd units often ship a minimal PATH, so fall back to the usual install locations.
+        docker_bin = shutil.which("docker") or next(
+            (p for p in ("/usr/bin/docker", "/usr/local/bin/docker", "/snap/bin/docker") if os.path.exists(p)),
+            "docker",
+        )
         try:
             out = subprocess.run(
-                ["docker", "inspect", "-f",
+                [docker_bin, "inspect", "-f",
                  "{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}",
                  svc["container"]],
                 capture_output=True, text=True, timeout=2
@@ -126,8 +132,8 @@ def check_single_service(svc: dict) -> dict:
                     note = f"Container running{' (healthy)' if health else ''} ({latency_ms}ms)"
                 else:
                     note = f"Container {state}{f', {health}' if health else ''}"
-        except Exception:
-            note = "Docker CLI unavailable"
+        except Exception as e:
+            note = f"Docker check failed: {type(e).__name__}"
 
     elif check_type == "tcp" and port:
         try:
