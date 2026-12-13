@@ -19,6 +19,7 @@ Configuration file: [modules/Monitor/config.py](../../modules/Monitor/config.py)
 | **`aiu`** | AIU Platform | PM2 (Node.js) | `3000` | HTTP `http://127.0.0.1:3000` | `https://AIU.stepheng753.com` | Voice and chat platform backend |
 | **`backend`** | BackendServer | Gunicorn / Systemd | Unix socket `/tmp/dev_stepheng753_com_api.sock` | HTTP `/test` over socket | `https://dev.stepheng753.com` | Tutoring billing and monitoring backend |
 | **`fablefest`** | FableFest API | Systemd (FastAPI) | `8000` | HTTP `/` | `https://fablefest.stepheng753.com` | FableFest backend |
+| **`snfclinic`** | SNF Clinic | Systemd (FastAPI) | `8010` | HTTP `/api/health` | `https://snfclinic.stepheng753.com` | SNF Clinic backend |
 | **`lms`** | Crossroads LMS | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://lms.crossroadstutoring.com` | Static LMS site |
 | **`madisonlegal`** | Madison Legal | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://madisonlegal.ai` | Static site |
 | **`thanh`** | Thanh Portfolio | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://thanh.stepheng753.com` | Static portfolio |

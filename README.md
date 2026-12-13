@@ -126,7 +126,7 @@ Accessible at `http://localhost:5000/monitoring` (or `https://dev.stepheng753.co
 
 * **Top 10 Processes Table**: Real-time process listing with interactive **Sort by RAM** and **Sort by CPU** toggles, user badges, and memory metrics.
 * **Storage Devices & Mounts**: Live capacity and usage tracking across all 5 flash-server storage pools (`/`, `Dragon-Ball`, `Photos`, `CapCut-Videos`, `TV-Series`).
-* **Services Matrix**: Multi-threaded socket probes verifying uptime for 15 homelab services (`Immich`, `Jellyfin`, `qBittorrent`, `Gluetun`, `n8n`, `PostgreSQL`, `AIU`, `Flash Server`, `FableFest`, `LMS`, `Madison Legal`, `Thanh`, `Nginx`, `Samba`, `Tailscale`).
+* **Services Matrix**: Multi-threaded socket probes verifying uptime for 16 homelab services (`Immich`, `Jellyfin`, `qBittorrent`, `Gluetun`, `n8n`, `PostgreSQL`, `AIU`, `Flash Server`, `FableFest`, `SNFClinic`, `LMS`, `Madison Legal`, `Thanh`, `Nginx`, `Samba`, `Tailscale`).
 * **Diagnostic Audit Suite**: One-click modal audit testing disk space, RAM pressure, CPU thermals, and background cron log freshness.
 * **Unified Dark Mode**: Defaults to system color scheme with manual toggle button.
 

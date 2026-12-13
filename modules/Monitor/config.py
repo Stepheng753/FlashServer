@@ -100,6 +100,15 @@ SERVICES_MATRIX = [
         "description": "FableFest FastAPI/uvicorn backend + static frontend"
     },
     {
+        "id": "snfclinic",
+        "name": "SNF Clinic",
+        "type": "Systemd (FastAPI)",
+        "port": 8010,
+        "check_url": "http://127.0.0.1:8010/api/health",
+        "public_url": "https://snfclinic.stepheng753.com",
+        "description": "SNF Clinic FastAPI backend + static frontend"
+    },
+    {
         "id": "lms",
         "name": "Crossroads LMS",
         "type": "Nginx (static)",
