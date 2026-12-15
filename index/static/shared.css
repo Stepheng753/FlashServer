@@ -61,28 +61,28 @@
   --blue-subtle: #edf5fc;
 
   /* Status Tokens */
-  --green-bg: #ecfdf5;
+  --green-bg: rgba(16, 185, 129, 0.12);
   --green-text: #047857;
-  --green-border: #a7f3d0;
+  --green-border: rgba(16, 185, 129, 0.28);
   --green-bar: #10b981;
 
-  --yellow-bg: #fffbeb;
+  --yellow-bg: rgba(245, 158, 11, 0.12);
   --yellow-text: #b45309;
-  --yellow-border: #fde68a;
+  --yellow-border: rgba(245, 158, 11, 0.30);
   --yellow-bar: #f59e0b;
 
-  --red-bg: #fef2f2;
+  --red-bg: rgba(239, 68, 68, 0.10);
   --red-text: #b91c1c;
-  --red-border: #fecaca;
+  --red-border: rgba(239, 68, 68, 0.28);
   --red-bar: #ef4444;
 
   --gray-bg: #f3f4f6;
   --gray-text: #4b5563;
   --gray-border: #e5e7eb;
 
-  --orange-bg: #fff7ed;
+  --orange-bg: rgba(249, 115, 22, 0.10);
   --orange-text: #c2410c;
-  --orange-border: #fed7aa;
+  --orange-border: rgba(249, 115, 22, 0.28);
 
   --terminal-bg: #1e1f23;
   --terminal-text: #34d399;
@@ -144,28 +144,28 @@
   --blue-subtle: rgba(107, 163, 214, 0.16);
 
   /* Status Tokens */
-  --green-bg: #064e3b;
+  --green-bg: rgba(52, 168, 83, 0.14);
   --green-text: #81c995;
-  --green-border: #047857;
+  --green-border: rgba(52, 168, 83, 0.32);
   --green-bar: #34a853;
 
-  --yellow-bg: #451a03;
+  --yellow-bg: rgba(251, 188, 4, 0.12);
   --yellow-text: #fdd663;
-  --yellow-border: #78350f;
+  --yellow-border: rgba(251, 188, 4, 0.28);
   --yellow-bar: #fbbc04;
 
-  --red-bg: #450a0a;
+  --red-bg: rgba(242, 139, 130, 0.12);
   --red-text: #f28b82;
-  --red-border: #7f1d1d;
+  --red-border: rgba(242, 139, 130, 0.30);
   --red-bar: #ef4444;
 
   --gray-bg: #262626;
   --gray-text: #ffffff;
   --gray-border: #404040;
 
-  --orange-bg: #381f15;
+  --orange-bg: rgba(251, 146, 60, 0.12);
   --orange-text: #fb923c;
-  --orange-border: #5a2e1d;
+  --orange-border: rgba(251, 146, 60, 0.30);
 
   --terminal-bg: #141414;
   --terminal-text: #4ade80;
@@ -791,4 +791,25 @@ h6 {
 [data-theme="dark"] .swagger-ui .dialog-ux .modal-ux-content p,
 .dark .swagger-ui .dialog-ux .modal-ux-content p {
   color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   PAGE HEADER ICON BOX (identical on every tab)
+   -------------------------------------------------------------------------- */
+.pulse-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(107, 163, 214, 0.14);
+  color: #5b95cb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dark .pulse-icon-box,
+[data-theme="dark"] .pulse-icon-box {
+  background: rgba(107, 163, 214, 0.22);
+  color: #8bbbe5;
 }

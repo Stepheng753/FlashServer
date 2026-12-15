@@ -117,7 +117,7 @@ def tutoring_dashboard():
     creds = get_credentials()
     is_authenticated = creds is not None and creds.valid
     
-    current_year = str(datetime.datetime.now(PST).year)
+    current_year = dates["start_date_full"][:4]  # year of the pay period start, matching where sheets are filed
     year_folder_url = resolve_year_folder_url(creds, current_year)
     
     return render_template(
@@ -141,7 +141,7 @@ def tutoring_status():
     is_authenticated = creds is not None and creds.valid
     pay_folder_url = f"https://drive.google.com/drive/folders/{PAY_PARENT_FOLDER_ID}" if PAY_PARENT_FOLDER_ID else None
     
-    current_year = str(datetime.datetime.now(PST).year)
+    current_year = dates["start_date_full"][:4]  # year of the pay period start, matching where sheets are filed
     year_folder_url = resolve_year_folder_url(creds, current_year)
 
     check_sheet = request.args.get('check_sheet', '0') == '1'
