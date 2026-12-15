@@ -11,9 +11,9 @@ Accessible at `http://localhost:5000/finance`.
 * **SimpleFIN Bridge Open Banking Integration**: Connects seamlessly with SimpleFIN Bridge to ingest live balances from linked financial institutions.
 * **SQLite Time-Series History Engine (`data/finance.db`)**: Stores point-in-time snapshots of Net Worth, Total Assets, Total Liabilities, Liquid Cash, Investments, and Debts with Write-Ahead Logging (`WAL`).
 * **Interactive Growth & Amortization Visualizations**: Chart.js dynamic area and multi-line charts supporting timeframes (`1M`, `3M`, `6M`, `1Y`, `ALL`) and visualization modes:
-  * **Net Worth Trajectory**: Historical progress towards debt freedom and wealth growth.
-  * **Assets vs. Liabilities**: Comparative view of accumulated assets against mortgage & liabilities.
-  * **Liquid vs. Invested Portfolio**: Breakdown between emergency liquidity and invested wealth.
+  * **Portfolio History**: Net worth over time by default.
+  * **By account**: the dropdown beside the title charts a single account's balance history.
+  * **Group comparison**: toggle Cash & Liquid Savings, Credit Cards & Revolving Credit, Investments & Retirement Portfolio and Real Estate & Mortgages under the chart to overlay several group lines on one graph.
 * **Granular Account Categories**:
   * **Liquid Cash & HYSA**: Checking, high-yield savings, and operating cash.
   * **Credit Cards**: Revolving balances, credit utilization progress bar, and credit limits.
@@ -38,7 +38,7 @@ All endpoints are protected by HTTP Basic Authentication.
 | :--- | :--- | :--- |
 | `GET /api/finance/summary` | `GET` | Returns calculated Net Worth, Total Assets, Liabilities, Liquid Cash, Investments, Debts, and categorized accounts. |
 | `GET /api/finance/accounts` | `GET` | Returns all financial accounts with current balances, APY rates, and rewards metadata. |
-| `GET /api/finance/history` | `GET` | Returns time-series snapshots for the interactive growth chart (`?timeframe=1m\|3m\|6m\|1y\|all`). |
+| `GET /api/finance/history` | `GET` | Returns time-series snapshots for the interactive growth chart (`?timeframe=1m\|3m\|6m\|1y\|all`, optional `account_id`, or `groups=cash,credit,investment,property_mortgage` for one summed series per group). |
 | `POST /api/finance/sync` | `POST` | Triggers live balance sync from SimpleFIN Bridge and records a new historical snapshot. |
 | `POST /api/finance/claim` | `POST` | Exchanges a one-time SimpleFIN claim token for an access URL or saves an access URL directly. |
 | `GET /api/finance/settings` | `GET` | Returns SimpleFIN connection status, masked access URL, and last sync timestamp. |

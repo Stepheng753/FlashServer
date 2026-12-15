@@ -55,7 +55,7 @@ Crossroads Tutoring operates on a weekly billing cycle running from Monday to Su
 ### 2.2. `POST /api/tutoring/copy-template`
 * **Parameters** (JSON or query): `start_date`, `end_date` (optional; auto-computed if omitted).
 * **Behavior**:
-  1. Locates or creates a subfolder for the target year (e.g. `2026`) inside `PAY_PARENT_FOLDER_ID`.
+  1. Locates or creates a subfolder for the target year (e.g. `2026`) inside `PAY_PARENT_FOLDER_ID`. The year is the year of the pay period's **start date**, so a week starting Dec 28, 2026 is filed under `2026` even though it ends in January. The dashboard's "Year Folder" button follows the same rule.
   2. Copies the master `TEMPLATE_SHEET_ID`.
   3. Renames the copy to `MM.DD.YY - MM.DD.YY CALCULATED`.
   4. Sets cell `C1` to `start_date` and `D1` to `end_date`.

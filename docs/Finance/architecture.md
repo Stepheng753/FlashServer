@@ -45,7 +45,9 @@ WAL mode, created and migrated by `init_db()` on import. `init_db()` is safe to 
 
 Snapshots are recorded by sync, by adding / editing / deleting an account, and by the "Pre-SimpleFIN baseline" sync.
 
-`get_historical_snapshots(timeframe)` accepts `1m` (31 days), `3m` (92), `6m` (183), `1y` (366), or anything else for all history. When the rows span several days it keeps only the latest snapshot of each day and labels points `Mon DD, YYYY`. When they all fall on one day it keeps every point and labels them with the time.
+`get_historical_snapshots(timeframe, account_id=None, groups=None)` accepts `1m` (31 days), `3m` (92), `6m` (183), `1y` (366), or anything else for all history. When the rows span several days it keeps only the latest snapshot of each day and labels points `Mon DD, YYYY`. When they all fall on one day it keeps every point and labels them with the time.
+
+With `account_id` it reads that account's rows from `account_snapshots` and returns the balance in the `net_worth` series. With `groups` (keys of `HISTORY_GROUPS`: `cash`, `credit`, `investment`, `property_mortgage`) it sums each snapshot's account balances by account type and returns them in a `series` object keyed by group. The combined view is unchanged.
 
 ---
 

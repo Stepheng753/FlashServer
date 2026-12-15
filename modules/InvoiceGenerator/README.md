@@ -38,7 +38,8 @@ All endpoints require HTTP Basic Authentication.
 | `GET /api/invoices/summary`               | `GET`    | Aggregated metrics (`total_invoiced`, `outstanding`, `paid`, `total_clients`) dynamically filtered by query params (`status`, `client_id`, `sender_id`, `search`, `start_date`, `end_date`). |
 | `GET /api/invoices/next-number`           | `GET`    | Computes the next sequential invoice number for the current year (`INV-YYYY-001`).                                                                                                           |
 | `GET /api/invoices/hours/calendars`       | `GET`    | Lists calendars visible to the main Google account (`id`, `name`, `access`) for filling `HOURS_CALENDARS`.                                                                                   |
-| `GET /api/invoices/hours`                 | `GET`    | Calc Hours: busy-event hours per calendar for `range` = `week`, `month`, `last_month`, `year` or `custom` (`start` and `end` dates, inclusive).                                              |
+| `GET /api/invoices/hours/sources`         | `GET`    | Names of the calendars configured in `HOURS_CALENDARS` (the values a preset line item can link to).                                                                                          |
+| `GET /api/invoices/hours`                 | `GET`    | Calc Hours: busy-event hours per calendar for `range` = `week`, `last_week`, `month`, `last_month`, `year` or `custom` (`start` and `end` dates, inclusive).                                              |
 | `GET /api/invoices`                       | `GET`    | Lists invoices matching active filters with pagination support.                                                                                                                              |
 | `POST /api/invoices`                      | `POST`   | Creates a new invoice with itemized line items, calculating subtotal, discount, tax, and total.                                                                                              |
 | `GET /api/invoices/<id>`                  | `GET`    | Returns full invoice details including snapshots and line items.                                                                                                                             |
@@ -122,7 +123,8 @@ The SQLite database (`data/invoices.db`) comprises 5 relational tables:
                                       │ is_recurring (0 | 1)                     │
                                       │ recurrence_type ('monthly'|'biweekly'...)│
                                       │ recurrence_day, recurrence_start_date    │
-                                      │ auto_status ('draft' | 'sent')           │
+                                      │ auto_status (always 'draft')             │
+                                      │ hours_range ('last_month' | ...)         │
                                       │ last_generated_date                      │
                                       └──────────────────────────────────────────┘
 
@@ -174,6 +176,22 @@ The **Calc Hours** tab totals hours across calendars shared to the main Google a
 - **Busy-only shares:** the API still returns start and end times with generic titles, which is enough to total hours.
 - **Layout:** range buttons, a total card plus one card per calendar (hours, event count, share of total), a stacked hours-per-day chart (per month for ranges over 62 days) with hover details, and an expandable event list per calendar.
 - **Auth:** if the token is missing or revoked, the endpoints return 401. Sign in again at `/login_oauth`.
+
+### Calendar hours on invoices
+
+A preset line item can take its quantity from a calendar instead of a typed number. In the preset editor, click the calendar icon beside a line's Qty and pick a configured calendar (or **All**); click it again or choose **Manual** to go back to a typed quantity. A **Calendar hours period** dropdown (last month, last week, this month, this week) appears once any line is linked and applies to the whole preset.
+
+- **Recurring invoices:** when one is generated, each linked line's quantity is set to that calendar's busy hours for the period, measured from the day it runs. If the calendar cannot be read, the line keeps its saved quantity and a warning is logged.
+- **Apply preset (New Invoice):** fetches the hours for the period and fills the quantity.
+- **Storage:** each item in `items_json` may carry `hours_calendar` (a calendar name or `__all__`); the period is the preset's `hours_range`.
+
+### Recurring invoices are drafts
+
+Recurring presets always create **draft** invoices and never email them. Review and send them from Invoice History.
+
+### Bill To
+
+A new invoice must use an existing client. Add clients on the Clients & Senders tab.
 
 ---
 

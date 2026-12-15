@@ -667,7 +667,7 @@ h6 {
 [data-theme="dark"] .swagger-ui .opblock .opblock-summary-path,
 .dark .swagger-ui .opblock .opblock-summary-path {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 
 [data-theme="dark"] .swagger-ui .opblock .opblock-summary-description,

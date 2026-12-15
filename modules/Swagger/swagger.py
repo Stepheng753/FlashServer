@@ -943,7 +943,7 @@ OPENAPI_SPEC = {
                 "summary": "Calculate Calendar Hours",
                 "description": "Sums busy-event hours per calendar listed in HOURS_CALENDARS (config/config.json), read through the main Google account.",
                 "parameters": [
-                    {"name": "range", "in": "query", "schema": {"type": "string", "enum": ["week", "month", "last_month", "year", "custom"], "default": "month"}},
+                    {"name": "range", "in": "query", "schema": {"type": "string", "enum": ["week", "last_week", "month", "last_month", "year", "custom"], "default": "month"}},
                     {"name": "start", "in": "query", "schema": {"type": "string", "format": "date"}, "description": "Required when range=custom."},
                     {"name": "end", "in": "query", "schema": {"type": "string", "format": "date"}, "description": "Inclusive; required when range=custom."}
                 ],
@@ -951,6 +951,16 @@ OPENAPI_SPEC = {
                     "200": {"description": "Per-calendar hours, event_count, events (date, start, end, title, minutes), optional per-calendar error, and total_hours."},
                     "400": {"description": "Unknown range or invalid custom dates."},
                     "401": {"description": "Google is not authorized."}
+                }
+            }
+        },
+        "/api/invoices/hours/sources": {
+            "get": {
+                "tags": ["Invoices"],
+                "summary": "List Configured Hours Calendars",
+                "description": "Names of the calendars listed in HOURS_CALENDARS (config/config.json). These are the values a preset line item can use in hours_calendar.",
+                "responses": {
+                    "200": {"description": "Array of calendar names."}
                 }
             }
         },
@@ -1177,7 +1187,7 @@ OPENAPI_SPEC = {
                                     "client_id": {"type": "integer"},
                                     "preset_name": {"type": "string"},
                                     "default_due_days": {"type": "integer"},
-                                    "items": {"type": "array", "items": {"type": "object"}},
+                                    "items": {"type": "array", "items": {"type": "object", "properties": {"description": {"type": "string"}, "quantity": {"type": "number"}, "unit_price": {"type": "number"}, "hours_calendar": {"type": "string", "description": "Calendar name from /api/invoices/hours/sources, or __all__ for every calendar. When set, quantity is replaced by that calendar's busy hours for hours_range each time an invoice is generated."}}}},
                                     "notes": {"type": "string"},
                                     "discount_amount": {"type": "number"},
                                     "tax_rate": {"type": "number"},
@@ -1187,7 +1197,8 @@ OPENAPI_SPEC = {
                                     "recurrence_day": {"type": "integer"},
                                     "recurrence_start_date": {"type": "string"},
                                     "sender_id": {"type": "integer"},
-                                    "auto_status": {"type": "string", "enum": ["draft", "sent"]}
+                                    "auto_status": {"type": "string", "enum": ["draft"], "description": "Ignored. Recurring invoices are always created as drafts."},
+                                    "hours_range": {"type": "string", "enum": ["last_month", "last_week", "month", "week"], "default": "last_month", "description": "Period used for hours_calendar line items, measured from the day the invoice is generated."}
                                 }
                             }
                         }
@@ -1212,7 +1223,7 @@ OPENAPI_SPEC = {
             "post": {
                 "tags": ["Invoices"],
                 "summary": "Trigger Daily Recurring Invoices Check",
-                "description": "Evaluates recurring preset schedules for a given date (defaults to today in PST) and generates invoices.",
+                "description": "Evaluates recurring preset schedules for a given date (defaults to today in PST) and generates invoices. Invoices are always created as drafts and are never emailed. Line items with hours_calendar get their quantity from that calendar for the preset's hours_range.",
                 "parameters": [
                     {"name": "date", "in": "query", "required": False, "schema": {"type": "string"}, "description": "Target date (YYYY-MM-DD) to evaluate against."}
                 ],
@@ -1438,12 +1449,14 @@ OPENAPI_SPEC = {
             "get": {
                 "tags": ["Finance"],
                 "summary": "Historical Growth Trajectory",
-                "description": "Returns time-series snapshots for the interactive growth chart. Query param timeframe: 1m, 3m, 6m, 1y, all.",
+                "description": "Returns time-series snapshots for the interactive growth chart. Combined by default; pass account_id for one account's balance history, or groups to get one summed series per account group.",
                 "parameters": [
-                    {"name": "timeframe", "in": "query", "required": False, "schema": {"type": "string", "enum": ["1m", "3m", "6m", "1y", "all"]}}
+                    {"name": "timeframe", "in": "query", "required": False, "schema": {"type": "string", "enum": ["1m", "3m", "6m", "1y", "all"]}},
+                    {"name": "account_id", "in": "query", "required": False, "schema": {"type": "string"}, "description": "Return that account's balance history in the net_worth series."},
+                    {"name": "groups", "in": "query", "required": False, "schema": {"type": "string"}, "description": "Comma-separated account groups: cash, credit, investment, property_mortgage. Adds a series object keyed by group."}
                 ],
                 "responses": {
-                    "200": {"description": "Historical snapshot data formatted for Chart.js."}
+                    "200": {"description": "Historical snapshot data formatted for Chart.js (labels, net_worth, assets, liabilities, liquid_cash, investments, mortgage, credit, series)."}
                 }
             }
         },
@@ -1586,7 +1599,7 @@ OPENAPI_SPEC = {
                                 "properties": {
                                     "preset_name": {"type": "string"},
                                     "default_due_days": {"type": "integer"},
-                                    "items": {"type": "array", "items": {"type": "object"}},
+                                    "items": {"type": "array", "items": {"type": "object", "properties": {"description": {"type": "string"}, "quantity": {"type": "number"}, "unit_price": {"type": "number"}, "hours_calendar": {"type": "string", "description": "Calendar name from /api/invoices/hours/sources, or __all__ for every calendar. When set, quantity is replaced by that calendar's busy hours for hours_range each time an invoice is generated."}}}},
                                     "notes": {"type": "string"},
                                     "discount_amount": {"type": "number"},
                                     "tax_rate": {"type": "number"},
@@ -1596,7 +1609,8 @@ OPENAPI_SPEC = {
                                     "recurrence_day": {"type": "integer"},
                                     "recurrence_start_date": {"type": "string"},
                                     "sender_id": {"type": "integer"},
-                                    "auto_status": {"type": "string", "enum": ["draft", "sent"]}
+                                    "auto_status": {"type": "string", "enum": ["draft"], "description": "Ignored. Recurring invoices are always created as drafts."},
+                                    "hours_range": {"type": "string", "enum": ["last_month", "last_week", "month", "week"], "default": "last_month", "description": "Period used for hours_calendar line items, measured from the day the invoice is generated."}
                                 }
                             }
                         }
@@ -1980,9 +1994,27 @@ SWAGGER_HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .swagger-ui code,
     .swagger-ui pre,
-    .swagger-ui .opblock-summary-path,
     .swagger-ui .microlight {
       font-family: var(--font-mono) !important;
+    }
+    /* Endpoint names and their descriptions share one font (the app font) */
+    .swagger-ui .opblock-summary-path,
+    .swagger-ui .opblock-summary-path *,
+    .swagger-ui .opblock-summary-path__deprecated,
+    .swagger-ui .opblock-summary-description,
+    .swagger-ui .opblock-summary-description * {
+      font-family: var(--font-sans) !important;
+      font-style: normal !important;
+      letter-spacing: normal !important;
+    }
+    .swagger-ui .opblock-summary-path,
+    .swagger-ui .opblock-summary-path * {
+      font-size: 0.95rem !important;
+      font-weight: 600 !important;
+    }
+    .swagger-ui .opblock-summary-description {
+      font-size: 0.85rem !important;
+      font-weight: 400 !important;
     }
     /* Header card, like the other pages */
     .swagger-ui .info {

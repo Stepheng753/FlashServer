@@ -54,3 +54,9 @@ Generated invoices remember their preset, so the send window is pre-filled from 
 See the crontab lines in the [module README](../../modules/InvoiceGenerator/README.md#crontab-setup-on-linux-production-server-flash-server). To dry-run a past date: `curl -u "$USERNAME:$PASSWORD" -X POST "http://localhost:5000/api/invoices/recurring/run?date=2026-10-01"`. This really creates invoices, so delete them afterwards if it was only a test.
 
 A missed day is not made up later. If the cron job did not run on a preset's due date, call the endpoint with that date manually.
+
+---
+
+## Calendar-linked quantities
+
+A preset line item may carry `hours_calendar` (a name from `HOURS_CALENDARS`, or `__all__`). When the invoice is generated, `attach_calendar_hours(items, hours_range, today=<run date>)` replaces that line's `quantity` with the calendar's busy hours. `hours_range` is stored on the preset (`last_month` by default; also `last_week`, `month`, `week`) and is measured from the run date, so a run on the 1st with `last_month` bills the month that just ended. If Google cannot be read, the saved quantity is kept and a warning is logged.

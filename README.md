@@ -127,7 +127,7 @@ Accessible at `http://localhost:5000/monitoring` (or `https://dev.stepheng753.co
 * **Top 10 Processes Table**: Real-time process listing with interactive **Sort by RAM** and **Sort by CPU** toggles, user badges, and memory metrics.
 * **Storage Devices & Mounts**: Live capacity and usage tracking across all 5 flash-server storage pools (`/`, `Dragon-Ball`, `Photos`, `CapCut-Videos`, `TV-Series`).
 * **Services Matrix**: Multi-threaded socket probes verifying uptime for 16 homelab services (`Immich`, `Jellyfin`, `qBittorrent`, `Gluetun`, `n8n`, `PostgreSQL`, `AIU`, `Flash Server`, `FableFest`, `SNFClinic`, `LMS`, `Madison Legal`, `Thanh`, `Nginx`, `Samba`, `Tailscale`).
-* **Diagnostic Audit Suite**: One-click modal audit testing disk space, RAM pressure, CPU thermals, and background cron log freshness.
+* **Diagnostic Audit**: Disk space, RAM pressure, CPU thermals, services and background cron log freshness, available at `/api/monitoring/diagnostics` and summarized by the dashboard's status badge.
 * **Unified Dark Mode**: Defaults to system color scheme with manual toggle button.
 
 ### Monitoring Endpoints
@@ -309,7 +309,7 @@ Explore the following modular documentation files for end-to-end setup and archi
 ### 🖥️ Monitor (`docs/Monitor/`)
 * **[Architecture & Endpoints](docs/Monitor/architecture.md)** — Non-blocking telemetry collectors, multi-threaded socket probes, memory/CPU metrics, and REST API specification.
 * **[Services Matrix & Probes](docs/Monitor/services-matrix.md)** — The 11 monitored services, port mappings, and alert thresholds.
-* **[Dashboard Operations Guide](docs/Monitor/dashboard-guide.md)** — Visual design guide, process table sort controls, refresh intervals, and diagnostic audit suite usage.
+* **[Dashboard Operations Guide](docs/Monitor/dashboard-guide.md)** — Visual design guide, process table sort controls, and the 10-second auto-refresh.
 * **[Testing](docs/Monitor/testing.md)**
 
 ### 🎓 TutoringCalculator (`docs/TutoringCalculator/`)

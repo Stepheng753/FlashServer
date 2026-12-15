@@ -1,6 +1,6 @@
 # Monitoring Dashboard User Guide
 
-This guide describes the user interface, interaction model, and diagnostic features of the **System Health & Operational Telemetry Dashboard** served at `http://localhost:5000/monitoring`.
+This guide describes the user interface, interaction model, and live telemetry of the **System Health & Operational Telemetry Dashboard** served at `http://localhost:5000/monitoring`.
 
 ---
 
@@ -12,7 +12,7 @@ This guide describes the user interface, interaction model, and diagnostic featu
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  [♥] System Health & Operational Telemetry  ● All Systems Nominal           │
 │      Live hardware telemetry, daemon process matrix, disk audits...         │
-│      Audited: 11:19:00 PM    [▷ Run Diagnostics] [🔄] │
+│      Audited: 11:19:00 PM                                                    │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  ⚙ HARDWARE & OPERATING SYSTEM                                              │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────────┐  │
@@ -48,18 +48,15 @@ This guide describes the user interface, interaction model, and diagnostic featu
 ### 2.1. Auto-Refresh
 * The dashboard automatically refreshes every **10 seconds** (not configurable in the UI).
 * A timer asynchronously triggers all telemetry endpoints in parallel without reloading the webpage.
-* Click the **[🔄 Refresh All]** button at any time to immediately poll the server.
+* There is no manual refresh-all button. The page polls every `AUTO_REFRESH_SECONDS` (10 s) on its own, and the Hardware section keeps a small **Refresh** link for an immediate hardware poll.
 
 ### 2.2. Process Sorting (RAM vs. CPU)
 Toggle between:
 * **`Sort by RAM`**: Sorts processes descending by resident memory consumption (`rss`). Useful for identifying memory leaks or heavy daemon footprints.
 * **`Sort by CPU`**: Sorts processes descending by active CPU core utilization.
 
-### 2.3. System Diagnostic Audit Suite
-Clicking **`▷ Run Diagnostic Suite`** opens an interactive modal:
-* Runs health checks across storage mount limits, memory saturation, CPU thermal zones, and service responsiveness.
-* Highlights warnings and critical items with clear remediation advice (e.g. storage cleanup recommendations).
-* Includes a **Re-run Audit** button inside the modal for immediate re-verification.
+### 2.3. Overall status badge
+The header badge shows the verdict of the diagnostic audit (storage, memory, CPU thermals, services, cron logs). It is refreshed with everything else every 10 seconds. The itemized report is still available from `GET /api/monitoring/diagnostics`; the dashboard no longer has a button or modal for it.
 
 ---
 
