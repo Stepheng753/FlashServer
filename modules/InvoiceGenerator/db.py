@@ -3,6 +3,7 @@ import os
 import re
 import sqlite3
 import calendar
+import logging
 from datetime import datetime, date, timedelta
 from .config import DB_PATH, APP_TIMEZONE, DEFAULT_SENDER, DEFAULT_DUE_DAYS
 
@@ -116,6 +117,9 @@ def init_db():
             cursor.execute("ALTER TABLE client_presets ADD COLUMN auto_status TEXT DEFAULT 'draft';")
         if "last_generated_date" not in preset_cols:
             cursor.execute("ALTER TABLE client_presets ADD COLUMN last_generated_date TEXT DEFAULT '';")
+
+        if "hours_range" not in preset_cols:
+            cursor.execute("ALTER TABLE client_presets ADD COLUMN hours_range TEXT DEFAULT 'last_month';")
 
         for col in ("email_to", "email_cc", "email_subject", "email_message"):
             if col not in preset_cols:
@@ -480,7 +484,7 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
                discount_amount=0.0, tax_rate=0.0, payment_instructions="",
                is_recurring=0, recurrence_type="monthly", recurrence_day=1,
                recurrence_start_date="", sender_id=None, auto_status="draft",
-               email_to="", email_cc="", email_subject="", email_message=""):
+               email_to="", email_cc="", email_subject="", email_message="", hours_range="last_month"):
     """Saves a line-item preset for a client with optional automated recurring schedule."""
     if items is None:
         items = []
@@ -500,8 +504,8 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
                 client_id, preset_name, default_due_days, items_json, notes,
                 discount_amount, tax_rate, payment_instructions, created_at,
                 is_recurring, recurrence_type, recurrence_day, recurrence_start_date,
-                sender_id, auto_status, email_to, email_cc, email_subject, email_message
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                sender_id, auto_status, email_to, email_cc, email_subject, email_message, hours_range
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (
             client_id,
             preset_name.strip(),
@@ -521,7 +525,8 @@ def add_preset(client_id, preset_name, default_due_days=14, items=None, notes=""
             (email_to or "").strip(),
             (email_cc or "").strip(),
             (email_subject or "").strip(),
-            (email_message or "").strip()
+            (email_message or "").strip(),
+            (hours_range or "last_month").strip()
         ))
         conn.commit()
         return cursor.lastrowid
@@ -531,7 +536,7 @@ def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes
                   discount_amount=0.0, tax_rate=0.0, payment_instructions="",
                   is_recurring=0, recurrence_type="monthly", recurrence_day=1,
                   recurrence_start_date="", sender_id=None, auto_status="draft",
-                  email_to="", email_cc="", email_subject="", email_message=""):
+                  email_to="", email_cc="", email_subject="", email_message="", hours_range="last_month"):
     """Updates an existing preset record including its line items and recurring rules."""
     if items is None:
         items = []
@@ -563,7 +568,8 @@ def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes
                 email_to = ?,
                 email_cc = ?,
                 email_subject = ?,
-                email_message = ?
+                email_message = ?,
+                hours_range = ?
             WHERE id = ?;
         """, (
             preset_name.strip(),
@@ -583,6 +589,7 @@ def update_preset(preset_id, preset_name, default_due_days=14, items=None, notes
             (email_cc or "").strip(),
             (email_subject or "").strip(),
             (email_message or "").strip(),
+            (hours_range or "last_month").strip(),
             preset_id
         ))
         conn.commit()
@@ -714,6 +721,14 @@ def process_recurring_invoices(target_date=None):
             except Exception:
                 items = []
 
+            # Quantities linked to a calendar are filled from its busy hours for the preset's period
+            if any(i.get("hours_calendar") for i in items):
+                from .calendar_hours import attach_calendar_hours
+                items, hours_warning = attach_calendar_hours(items, p.get("hours_range") or "last_month", today=eval_date)
+                if hours_warning:
+                    logging.getLogger(__name__).warning(
+                        "Preset %s: calendar hours not fully applied: %s", p["id"], hours_warning)
+
             inv_data = {
                 "invoice_number": generate_next_invoice_number(),
                 "sender_id": sender_id,
@@ -723,7 +738,7 @@ def process_recurring_invoices(target_date=None):
                 "preset_id": p["id"],
                 "issue_date": date_str,
                 "due_date": due_date.strftime("%Y-%m-%d"),
-                "status": p.get("auto_status") or "draft",
+                "status": "draft",  # recurring jobs only ever create drafts
                 "discount_amount": float(p.get("discount_amount") or 0.0),
                 "tax_rate": float(p.get("tax_rate") or 0.0),
                 "payment_instructions": p.get("payment_instructions") or (sender.get("payment_instructions") if sender else ""),

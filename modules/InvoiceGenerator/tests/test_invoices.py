@@ -355,7 +355,7 @@ class InvoiceGeneratorTestCase(unittest.TestCase):
         created_biweekly = next((inv for inv in result_biweekly_1["invoices"] if inv["preset_name"] == "Biweekly Tutoring"), None)
         self.assertIsNotNone(created_biweekly)
         self.assertEqual(created_biweekly["preset_name"], "Biweekly Tutoring")
-        self.assertEqual(created_biweekly["status"], "sent")
+        self.assertEqual(created_biweekly["status"], "draft")
 
         # Next Friday (2026-10-09) is the "off" week for bi-weekly: should NOT trigger
         result_biweekly_off = process_recurring_invoices(target_date="2026-10-09")

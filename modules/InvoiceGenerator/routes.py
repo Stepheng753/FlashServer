@@ -36,7 +36,7 @@ from .db import (
 from .pdf import generate_invoice_pdf
 from .richtext import to_html
 from .mailer import build_draft, send_invoice_email, pdf_filename, EmailAuthError
-from .calendar_hours import calculate_hours, list_calendars, CalendarAuthError, RANGE_KEYS
+from .calendar_hours import calculate_hours, list_calendars, load_calendar_sources, CalendarAuthError, RANGE_KEYS
 
 invoice_bp = Blueprint('invoices', __name__, template_folder='.')
 
@@ -118,6 +118,12 @@ def api_get_hours():
     except CalendarAuthError as e:
         return jsonify({"error": str(e)}), 401
     return jsonify(result)
+
+
+@invoice_bp.route("/api/invoices/hours/sources", methods=["GET"])
+def api_hours_sources():
+    """Names of the calendars configured in HOURS_CALENDARS, for line-item quantity linking."""
+    return jsonify([s["name"] for s in load_calendar_sources()])
 
 
 @invoice_bp.route("/api/invoices/hours/calendars", methods=["GET"])
@@ -336,7 +342,8 @@ def api_add_preset():
         recurrence_day=data.get("recurrence_day", 1),
         recurrence_start_date=data.get("recurrence_start_date", ""),
         sender_id=data.get("sender_id"),
-        auto_status=data.get("auto_status", "draft"),
+        auto_status="draft",
+        hours_range=data.get("hours_range") or "last_month",
         **_email_fields(data)
     )
     return jsonify({"success": True, "preset_id": new_id}), 201
@@ -364,7 +371,8 @@ def api_update_preset(preset_id):
         recurrence_day=data.get("recurrence_day", 1),
         recurrence_start_date=data.get("recurrence_start_date", ""),
         sender_id=data.get("sender_id"),
-        auto_status=data.get("auto_status", "draft"),
+        auto_status="draft",
+        hours_range=data.get("hours_range") or "last_month",
         **_email_fields(data)
     )
     if not success:

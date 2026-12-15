@@ -266,11 +266,11 @@ class TestPresetsAndRecurring(InvoiceDbTestCase):
         self.assertEqual(self.run_on("2030-03-22")["created_count"], 0)
         self.assertEqual(self.run_on("2030-03-29")["created_count"], 1)
 
-    def test_auto_status_discount_and_tax_flow_into_invoice(self):
+    def test_recurring_always_creates_draft_with_discount_and_tax(self):
         self.preset(auto_status="sent", discount_amount=50, tax_rate=10)
         inv_id = self.run_on("2030-03-15")["invoices"][0]["id"]
         inv = inv_db.get_invoice_by_id(inv_id)
-        self.assertEqual(inv["status"], "sent")
+        self.assertEqual(inv["status"], "draft")
         self.assertEqual(inv["total_amount"], 495.0)
 
     def test_non_recurring_and_orphaned_presets_are_skipped(self):

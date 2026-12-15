@@ -11,7 +11,8 @@ from modules.TutoringCalculator.config import get_config
 from .config import APP_TIMEZONE
 
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
-RANGE_KEYS = ("week", "month", "last_month", "year", "custom")
+RANGE_KEYS = ("week", "last_week", "month", "last_month", "year", "custom")
+ALL_CALENDARS = "__all__"
 
 
 class CalendarAuthError(Exception):
@@ -51,6 +52,9 @@ def resolve_range(key, today=None, custom_start=None, custom_end=None):
     if key == "week":
         start = today - timedelta(days=today.weekday())
         return start, start + timedelta(days=7)
+    if key == "last_week":
+        end = today - timedelta(days=today.weekday())
+        return end - timedelta(days=7), end
     if key == "month":
         start = today.replace(day=1)
         return start, _first_of_next_month(start)
@@ -182,3 +186,38 @@ def calculate_hours(range_key, custom_start=None, custom_end=None, sources=None,
         "calendars": calendars,
         "total_hours": round(sum(c["hours"] for c in calendars), 2),
     }
+
+
+def attach_calendar_hours(items, range_key, today=None, service=None):
+    """
+    Returns (items, warning). Any item with 'hours_calendar' (a configured calendar
+    name, or ALL_CALENDARS for the sum of all) gets its quantity set to the busy hours
+    for range_key, measured relative to `today`. On failure quantities are left as-is.
+    """
+    linked = [i for i in items if i.get("hours_calendar")]
+    if not linked:
+        return items, None
+    if range_key not in RANGE_KEYS or range_key == "custom":
+        return items, f"Unsupported hours period '{range_key}'"
+    try:
+        result = calculate_hours(range_key, today=today, service=service)
+    except Exception as e:
+        return items, f"Could not read calendar hours ({type(e).__name__}: {e})"
+    by_name = {c["name"]: c for c in result["calendars"]}
+    out, warnings = [], []
+    for item in items:
+        cal = item.get("hours_calendar")
+        if not cal:
+            out.append(item)
+            continue
+        if cal == ALL_CALENDARS:
+            hours = result["total_hours"]
+        else:
+            row = by_name.get(cal)
+            if not row or row.get("error"):
+                warnings.append(f"{cal}: {(row or {}).get('error', 'calendar not configured')}")
+                out.append(item)
+                continue
+            hours = row["hours"]
+        out.append({**item, "quantity": hours})
+    return out, "; ".join(warnings) or None

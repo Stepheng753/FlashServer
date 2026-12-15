@@ -80,107 +80,87 @@
       flex-wrap: wrap;
     }
 
-    /* HEADER CARD */
-    .header-card {
+    /* PAGE HEADER */
+    .page-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 24px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      box-shadow: var(--card-shadow);
-      margin-bottom: 24px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .header-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      background: #ec4899;
+      gap: 16px;
+      margin: 8px 0 20px 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 18px;
-    }
-
-    .pulse-icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: rgba(107, 163, 214, 0.14);
-      color: #5b95cb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    [data-theme="dark"] .pulse-icon-box {
-      background: rgba(107, 163, 214, 0.22);
-      color: #8bbbe5;
+      gap: 16px;
     }
 
     .header-headings h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
 
     .header-headings p {
-      margin: 4px 0 0 0;
-      font-size: 0.88rem;
+      margin: 2px 0 0 0;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
 
-    /* MAIN TABS */
+    /* MAIN TABS (underline style) */
     .main-tabs-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 28px;
       border-bottom: 1px solid var(--card-border);
       margin-bottom: 24px;
-      padding-bottom: 4px;
     }
 
     .tab-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
+      padding: 10px 2px;
+      margin-bottom: -1px;
       font-size: 0.92rem;
       font-weight: 600;
       color: var(--text-muted);
       border: none;
+      border-bottom: 2px solid transparent;
       background: transparent;
       cursor: pointer;
-      border-radius: var(--radius);
-      transition: all 0.15s ease;
+      border-radius: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
       text-decoration: none;
     }
 
     .tab-btn:hover {
       color: var(--text-main);
-      background: var(--accent);
     }
 
     .tab-btn.active {
-      color: #ffffff;
-      background: var(--primary-blue);
-      box-shadow: 0 2px 6px rgba(107, 163, 214, 0.35);
+      color: var(--text-main);
+      border-bottom-color: var(--primary-blue);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-link:hover {
+      color: var(--text-main);
     }
 
     /* SUMMARY METRIC CARDS */
@@ -397,6 +377,11 @@
       background: var(--blue-subtle);
       color: #1e40af;
       border: 1px solid #bfdbfe;
+    }
+
+    [data-theme="dark"] .status-badge.sent {
+      color: #8bbbe5;
+      border-color: rgba(139, 187, 229, 0.4);
     }
 
     .status-badge.draft {
@@ -1181,6 +1166,501 @@
         opacity: 1;
       }
     }
+
+    /* --------------------------------------------------------------------------
+       FLAT LAYOUT for Invoice History, Presets and New Invoice
+       (Clients & Senders and Calc Hours keep their original styling)
+       -------------------------------------------------------------------------- */
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-main);
+      background: var(--accent);
+    }
+
+    /* underline-only fields */
+    .flat-field {
+      width: auto;
+      height: 36px;
+      padding: 0 4px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background-color: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: none;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease;
+    }
+
+    .flat-field:focus {
+      border-bottom-color: var(--primary-blue);
+    }
+
+    .flat-field option {
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    select.flat-field {
+      min-width: 0;
+      padding-right: 22px;
+      background-position: right 2px center;
+    }
+
+    input.search-input.flat-field {
+      width: 100%;
+      padding-left: 28px;
+    }
+
+    .flat-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box .search-icon {
+      left: 4px;
+    }
+
+    /* one grey surface per working tab (Monitor card grey in dark, soft grey in light) */
+    #tab-presets,
+    #tab-builder {
+      background: var(--muted);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    [data-theme="dark"] #tab-presets,
+    [data-theme="dark"] #tab-builder {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      padding: 24px;
+    }
+
+    /* ---- history ---- */
+    #tab-history .metrics-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 56px;
+      margin-bottom: 16px;
+      padding: 20px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+
+    #tab-history .metric-card {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      transform: none;
+    }
+
+    #tab-history .metric-value {
+      font-size: 1.5rem;
+    }
+
+    #tab-history .filter-card {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    #tab-history .filter-row {
+      gap: 20px;
+    }
+
+    #tab-history .search-box {
+      flex: 1 1 260px;
+    }
+
+    #tab-history .status-chips {
+      gap: 2px;
+    }
+
+    #tab-history .chip-btn,
+    #tab-presets .chip-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    #tab-history .chip-btn:hover {
+      color: var(--text-main);
+      background: var(--accent);
+    }
+
+    #tab-history .chip-btn.active {
+      background: var(--blue-subtle);
+      color: var(--primary-blue);
+    }
+
+    #tab-history .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      margin-top: 8px;
+    }
+
+    #tab-history .data-table th {
+      background: color-mix(in srgb, var(--text-main) 6%, var(--card-bg));
+      padding: 12px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    #tab-history .data-table td {
+      padding: 15px 12px;
+      border-bottom-color: color-mix(in srgb, var(--border) 55%, transparent);
+    }
+
+    #tab-history .data-table tbody tr:hover td {
+      background: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    #tab-history .icon-btn,
+    #tab-presets .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    #tab-history .icon-btn:hover,
+    #tab-presets .icon-btn:hover {
+      background: var(--accent);
+      color: var(--primary-blue);
+    }
+
+    #tab-presets .icon-btn.danger:hover {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .cell-muted { color: var(--text-muted); }
+    .cell-strong { font-weight: 600; }
+    .cell-mono { font-family: var(--font-mono); }
+    .cell-empty { text-align: center; color: var(--text-muted); padding: 40px 16px !important; }
+
+    .inv-link {
+      color: var(--primary-blue);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .inv-link:hover { text-decoration: underline; }
+
+    .row-menu {
+      position: fixed;
+      z-index: 1500;
+      min-width: 190px;
+      padding: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .row-menu a,
+    .row-menu button {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.86rem;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .row-menu a:hover,
+    .row-menu button:hover { background: var(--accent); }
+    .row-menu .menu-sep { height: 1px; margin: 6px 4px; background: var(--border); }
+    .row-menu .danger { color: var(--red-text); }
+    .row-menu .danger:hover { background: var(--red-bg); }
+
+    /* ---- presets ---- */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-head .count-text {
+      margin-left: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flat-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 12px 0 4px 0;
+    }
+
+    .flat-filters .flat-field.grow { flex: 1 1 240px; }
+
+    .preset-list { display: flex; flex-direction: column; }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 110px auto;
+      align-items: center;
+      gap: 24px;
+      padding: 14px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    }
+
+    .preset-row:last-child { border-bottom: none; }
+
+    .preset-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .preset-meta {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .preset-meta .sep { margin: 0 6px; opacity: 0.6; }
+    .preset-meta .on { color: var(--primary-blue); font-weight: 600; }
+
+    .preset-lines {
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .preset-line { padding: 1px 0; }
+    .preset-line .qty { color: var(--text-muted); margin-left: 6px; }
+
+    .preset-total {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary-blue);
+    }
+
+    @media (max-width: 900px) {
+      .preset-row { grid-template-columns: 1fr auto; }
+      .preset-lines, .preset-total { grid-column: 1; text-align: left; }
+    }
+
+    .preset-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ---- new invoice ---- */
+    .builder-grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 992px) {
+      .builder-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    #tab-builder .flat-section {
+      padding: 0 0 26px 0;
+      margin: 0 0 26px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #tab-builder .flat-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    #tab-builder .card-title {
+      margin: 0 0 14px 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    #tab-builder .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    #tab-builder .summary-col {
+      position: sticky;
+      top: 20px;
+      padding-left: 32px;
+      border-left: 1px solid var(--border);
+    }
+
+    #tab-builder .summary-box {
+      background: none;
+      padding: 0;
+      gap: 12px;
+    }
+
+    #tab-builder .summary-line .form-input {
+      width: 100px;
+      padding: 4px 8px;
+      text-align: right;
+    }
+
+    .summary-line .mono { font-family: var(--font-mono); font-weight: 600; }
+    .summary-line.grand .mono { color: var(--primary-blue); font-weight: 700; }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .summary-actions .btn { justify-content: center; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-blue);
+      cursor: pointer;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .field-stack { margin-top: 6px; }
+
+    .preset-bar {
+      display: none;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .preset-bar .form-label { margin-bottom: 4px; }
+
+    .qty-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qty-cell .modal-item-qty,
+    .qty-cell .modal-item-hours {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .qty-cal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .qty-cal-btn:hover { background: var(--accent); color: var(--primary-blue); }
+    .qty-cal-btn.active { background: var(--blue-subtle); color: var(--primary-blue); }
+
+    /* ---- preset editor: collapsible sections ---- */
+    #modal-preset .modal-content { max-width: 780px; }
+
+    .fold {
+      border-top: 1px solid var(--border);
+      padding: 4px 0;
+    }
+
+    .fold > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::after { content: '+'; font-size: 1.1rem; color: var(--text-muted); }
+    .fold[open] > summary::after { content: '\2212'; }
+
+    .fold .fold-hint {
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    .fold-body { padding: 4px 0 12px 0; }
   </style>
 </head>
 
@@ -1210,8 +1690,8 @@
       </div>
     </nav>
 
-    <!-- HEADER CARD -->
-    <div class="header-card">
+    <!-- PAGE HEADER -->
+    <div class="page-header">
       <div class="header-left">
         <div class="pulse-icon-box">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -1220,66 +1700,28 @@
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
             <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
         </div>
         <div class="header-headings">
-          <h1>Invoice Generator & History</h1>
-          <p>Create professional vector PDFs on-demand, manage multi-company profiles, and track billings with instant
-            data persistence.</p>
+          <h1>Invoices</h1>
+          <p>Create, send and track what you're owed.</p>
         </div>
       </div>
-      <div>
-        <button id="btn-quick-new" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          + New Invoice
-        </button>
-      </div>
+      <button id="btn-quick-new" class="btn btn-primary">+ New Invoice</button>
     </div>
 
     <!-- MAIN NAVIGATION TABS -->
     <div class="main-tabs-bar">
       <button class="tab-btn active" data-tab="tab-history">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 14 14"></polyline>
-        </svg>
         Invoice History
       </button>
-      <button class="tab-btn" data-tab="tab-builder">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-        </svg>
-        + New Invoice
-      </button>
       <button class="tab-btn" data-tab="tab-presets">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
         Presets & Recurring
       </button>
       <button class="tab-btn" data-tab="tab-entities">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
         Clients & Senders
       </button>
       <button class="tab-btn" data-tab="tab-hours">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
         Calc Hours
       </button>
     </div>
@@ -1294,12 +1736,12 @@
         <div class="metric-card">
           <div class="metric-title">Total Invoiced</div>
           <div id="metric-total-invoiced" class="metric-value">$0.00</div>
-          <div class="metric-footer">All active billing lifetime</div>
+          <div class="metric-footer">All time</div>
         </div>
         <div class="metric-card">
           <div class="metric-title">Outstanding Balance</div>
           <div id="metric-outstanding" class="metric-value" style="color: #ef4444;">$0.00</div>
-          <div class="metric-footer">Sent & overdue balances</div>
+          <div class="metric-footer">Sent and overdue</div>
         </div>
         <div class="metric-card">
           <div class="metric-title">Total Collected</div>
@@ -1309,11 +1751,11 @@
         <div class="metric-card">
           <div class="metric-title">Total Clients</div>
           <div id="metric-clients" class="metric-value">0</div>
-          <div class="metric-footer">Saved client records</div>
+          <div class="metric-footer">Saved clients</div>
         </div>
       </div>
 
-      <!-- FILTER & SEARCH CARD -->
+      <!-- FILTERS -->
       <div class="filter-card">
         <div class="filter-row">
           <div class="search-box">
@@ -1322,39 +1764,9 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="filter-search" class="search-input"
-              placeholder="Search by invoice #, client, company, or notes..." />
+            <input type="text" id="filter-search" class="search-input flat-field"
+              placeholder="Search invoice #, client, company or notes" />
           </div>
-
-          <select id="filter-sender" class="filter-select">
-            <option value="">All Senders / Companies</option>
-          </select>
-
-          <select id="filter-client" class="filter-select">
-            <option value="">All Clients</option>
-          </select>
-
-          <input type="date" id="filter-start-date" class="filter-select" title="Start Issue Date" />
-          <input type="date" id="filter-end-date" class="filter-select" title="End Issue Date" />
-
-          <button id="btn-reset-filters" class="btn btn-secondary btn-sm" title="Clear all filters">
-            Reset
-          </button>
-          <button id="btn-run-recurring" class="btn btn-secondary btn-sm"
-            title="Check & generate recurring invoices due today"
-            style="display: inline-flex; align-items: center; gap: 5px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-            Run Recurring Check
-          </button>
-        </div>
-
-        <div class="filter-row">
-          <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);">Status Filter:</span>
           <div class="status-chips">
             <button class="chip-btn active" data-status="all">All</button>
             <button class="chip-btn" data-status="draft">Draft</button>
@@ -1363,6 +1775,21 @@
             <button class="chip-btn" data-status="overdue">Overdue</button>
             <button class="chip-btn" data-status="void">Void</button>
           </div>
+        </div>
+
+        <div class="filter-row">
+          <select id="filter-sender" class="filter-select flat-field">
+            <option value="">All senders</option>
+          </select>
+          <select id="filter-client" class="filter-select flat-field">
+            <option value="">All clients</option>
+          </select>
+          <input type="date" id="filter-start-date" class="filter-select flat-field" title="Issued from" />
+          <input type="date" id="filter-end-date" class="filter-select flat-field" title="Issued to" />
+          <button id="btn-reset-filters" class="btn btn-ghost btn-sm" title="Clear all filters">Reset</button>
+          <span class="filter-spacer"></span>
+          <button id="btn-run-recurring" class="btn btn-ghost btn-sm"
+            title="Check & generate recurring invoices due today">Run recurring check</button>
         </div>
       </div>
 
@@ -1398,13 +1825,15 @@
          =================================================================== -->
     <div id="tab-builder" class="tab-pane" style="display: none;">
 
+      <button type="button" class="back-link" onclick="switchTab('tab-history')">&larr; Invoice History</button>
+
       <div class="builder-grid">
 
         <!-- LEFT COLUMN: BUILDER FORM -->
         <div>
 
           <!-- FROM & TO SECTION -->
-          <div class="form-card">
+          <div class="flat-section">
             <div class="card-title">
               <span>Parties</span>
               <span id="builder-mode-badge" class="status-badge draft">New Invoice</span>
@@ -1415,41 +1844,35 @@
               <div class="form-group">
                 <label class="form-label">From (Company / Profile)*</label>
                 <select id="builder-sender-id" class="form-select"></select>
-                <div id="builder-sender-preview"
-                  style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;"></div>
+                <div id="builder-sender-preview" class="field-hint"></div>
               </div>
 
               <!-- CLIENT / TO -->
               <div class="form-group">
                 <label class="form-label">Bill To (Client)*</label>
                 <select id="builder-client-id" class="form-select">
-                  <option value="">Select a saved client or type name below...</option>
+                  <option value="">Select a client...</option>
                 </select>
-                <input type="text" id="builder-client-name" class="form-input" style="margin-top: 6px;"
-                  placeholder="Client Name (required)" />
-                <div id="builder-client-preview"
-                  style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;"></div>
+                <input type="hidden" id="builder-client-name" />
+                <div id="builder-client-preview" class="field-hint"></div>
               </div>
             </div>
 
             <!-- PRESET SELECTOR -->
-            <div id="client-preset-bar" class="form-row-2"
-              style="margin-top: 10px; background: var(--muted); padding: 10px; border-radius: var(--radius); display: none;">
+            <div id="client-preset-bar" class="preset-bar">
               <div>
                 <label class="form-label">Client Preset:</label>
                 <select id="builder-client-presets" class="form-select">
                   <option value="">Choose a preset...</option>
                 </select>
               </div>
-              <div style="display: flex; align-items: flex-end; gap: 8px;">
-                <button type="button" id="btn-apply-preset" class="btn btn-secondary btn-sm">Apply Preset</button>
-              </div>
+              <button type="button" id="btn-apply-preset" class="btn btn-secondary">Apply preset</button>
             </div>
 
           </div>
 
           <!-- INVOICE METADATA -->
-          <div class="form-card">
+          <div class="flat-section">
             <div class="card-title">Invoice Details</div>
             <div class="form-row-3">
               <div class="form-group">
@@ -1487,7 +1910,7 @@
           </div>
 
           <!-- LINE ITEMS -->
-          <div class="form-card">
+          <div class="flat-section">
             <div class="card-title">
               <span>Itemized Line Items</span>
               <button type="button" id="btn-add-item-row" class="btn btn-secondary btn-sm">
@@ -1513,7 +1936,7 @@
           </div>
 
           <!-- PAYMENT INSTRUCTIONS & NOTES -->
-          <div class="form-card">
+          <div class="flat-section">
             <div class="card-title">Remittance & Terms</div>
             <div class="form-group">
               <label class="form-label">Payment Instructions</label>
@@ -1532,49 +1955,38 @@
         <!-- RIGHT COLUMN: FINANCIAL SUMMARY & ACTIONS -->
         <div>
 
-          <div class="form-card" style="position: sticky; top: 20px;">
-            <div class="card-title">Financial Summary</div>
+          <div class="summary-col">
+            <div class="card-title">Summary</div>
 
             <div class="summary-box">
               <div class="summary-line">
                 <span>Subtotal:</span>
-                <span id="summary-subtotal" style="font-family: var(--font-mono); font-weight: 600;">$0.00</span>
+                <span id="summary-subtotal" class="mono">$0.00</span>
               </div>
 
               <div class="summary-line">
                 <span>Discount ($):</span>
-                <input type="number" id="builder-discount" class="form-input"
-                  style="width: 100px; padding: 4px 8px; text-align: right;" value="0.00" min="0" step="0.01" />
+                <input type="number" id="builder-discount" class="form-input" value="0.00" min="0" step="0.01" />
               </div>
 
               <div class="summary-line">
                 <span>Tax Rate (%):</span>
-                <input type="number" id="builder-tax-rate" class="form-input"
-                  style="width: 100px; padding: 4px 8px; text-align: right;" value="0.0" min="0" step="0.1" />
+                <input type="number" id="builder-tax-rate" class="form-input" value="0.0" min="0" step="0.1" />
               </div>
 
               <div class="summary-line grand">
-                <span>Total Balance:</span>
-                <span id="summary-total" style="font-family: var(--font-mono); color: var(--primary-blue);">$0.00</span>
+                <span>Total</span>
+                <span id="summary-total" class="mono">$0.00</span>
               </div>
             </div>
 
-            <!-- ACTION BUTTONS -->
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
-              <label
-                style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 500; color: var(--text-main); cursor: pointer; user-select: none;">
-                <input type="checkbox" id="chk-download-pdf"
-                  style="width: 16px; height: 16px; accent-color: var(--primary-blue); cursor: pointer;">
-                <span>Download as PDF</span>
+            <div class="summary-actions">
+              <label class="check-row">
+                <input type="checkbox" id="chk-download-pdf">
+                <span>Download PDF after saving</span>
               </label>
-              <button type="button" id="btn-save-draft" class="btn btn-primary"
-                style="justify-content: center; font-weight: 600;">
-                Save as Draft
-              </button>
-              <button type="button" id="btn-builder-reset" class="btn btn-sm"
-                style="color: var(--text-muted); justify-content: center; background: transparent; border: none;">
-                Cancel / Reset
-              </button>
+              <button type="button" id="btn-save-draft" class="btn btn-primary">Save as Draft</button>
+              <button type="button" id="btn-builder-reset" class="btn btn-ghost btn-sm">Cancel / Reset</button>
             </div>
 
           </div>
@@ -1590,61 +2002,32 @@
          =================================================================== -->
     <div id="tab-presets" class="tab-pane" style="display: none;">
 
-      <div class="form-card">
-        <div class="card-title" style="flex-wrap: wrap; gap: 12px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span>Presets & Recurring Schedules</span>
-            <span id="badge-total-presets" class="status-badge paid" style="font-size: 0.75rem;">0 Templates</span>
-            <span id="badge-recurring-presets" class="status-badge sent" style="font-size: 0.75rem;">0 Recurring</span>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" id="btn-presets-run-recurring" class="btn btn-secondary btn-sm"
-              title="Trigger recurring invoice check now">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              Run Check Now
-            </button>
-            <button type="button" id="btn-open-preset-modal" class="btn btn-primary btn-sm">
-              + New Preset / Schedule
-            </button>
-          </div>
+      <div class="section-head">
+        <h2>Presets & Recurring
+          <span class="count-text"><span id="badge-total-presets">0 Templates</span> &middot; <span id="badge-recurring-presets">0 Recurring</span></span>
+        </h2>
+        <div class="section-actions">
+          <button type="button" id="btn-presets-run-recurring" class="btn btn-ghost btn-sm"
+            title="Trigger recurring invoice check now">Run check now</button>
+          <button type="button" id="btn-open-preset-modal" class="btn btn-primary btn-sm">+ New preset</button>
         </div>
+      </div>
 
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: -8px; margin-bottom: 16px;">
-          Manage line-item presets and scheduled recurring invoice automation across all clients.
-        </p>
+      <div class="flat-filters">
+        <select id="filter-preset-client" class="form-select flat-field">
+          <option value="">All clients</option>
+        </select>
+        <select id="filter-preset-type" class="form-select flat-field">
+          <option value="all">All presets</option>
+          <option value="recurring">Recurring only</option>
+          <option value="templates">On-demand only</option>
+        </select>
+        <input type="text" id="filter-preset-search" class="form-input flat-field grow"
+          placeholder="Search presets" />
+      </div>
 
-        <!-- PRESETS FILTER BAR -->
-        <div class="form-row-3"
-          style="margin-bottom: 16px; background: var(--muted); padding: 12px; border-radius: var(--radius);">
-          <div>
-            <label class="form-label" style="font-size: 0.78rem;">Filter by Client</label>
-            <select id="filter-preset-client" class="form-select">
-              <option value="">All Clients</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 0.78rem;">Filter by Type</label>
-            <select id="filter-preset-type" class="form-select">
-              <option value="all">All Presets & Recurring</option>
-              <option value="recurring">Recurring Schedules Only</option>
-              <option value="templates">On-Demand Templates Only</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 0.78rem;">Search</label>
-            <input type="text" id="filter-preset-search" class="form-input"
-              placeholder="Search preset name or service..." />
-          </div>
-        </div>
-
-        <!-- PRESETS CONTAINER -->
-        <div id="presets-list-container" style="display: flex; flex-direction: column; gap: 14px;">
-          <!-- Dynamically populated -->
-        </div>
+      <div id="presets-list-container" class="preset-list">
+        <!-- Dynamically populated -->
       </div>
 
     </div>
@@ -1903,7 +2286,7 @@
               <thead>
                 <tr>
                   <th style="padding: 6px 10px;">Description</th>
-                  <th style="width: 75px; padding: 6px 8px;">Qty</th>
+                  <th style="width: 150px; padding: 6px 8px;">Qty</th>
                   <th style="width: 95px; padding: 6px 8px;">Rate ($)</th>
                   <th style="width: 85px; text-align: right; padding: 6px 8px;">Total</th>
                   <th style="width: 36px; text-align: center; padding: 6px 4px;"></th>
@@ -1913,6 +2296,16 @@
                 <!-- Dynamically populated rows -->
               </tbody>
             </table>
+          </div>
+          <div id="modal-preset-hours-period" style="display: none; margin-top: 8px; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <label class="form-label" for="modal-preset-hours-range" style="margin: 0; white-space: nowrap;">Calendar hours period</label>
+            <select id="modal-preset-hours-range" class="form-select" style="max-width: 200px;">
+              <option value="last_month">Last month</option>
+              <option value="last_week">Last week (Mon-Sun)</option>
+              <option value="month">This month</option>
+              <option value="week">This week</option>
+            </select>
+            <span style="font-size: 0.74rem; color: var(--text-muted);">Measured from the day the invoice is generated.</span>
           </div>
         </div>
 
@@ -1928,7 +2321,9 @@
         </div>
 
         <!-- RECURRING SCHEDULE SETTINGS -->
-        <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; margin-bottom: 12px;">
+        <details class="fold" id="fold-recurring">
+          <summary>Recurring schedule<span class="fold-hint">Auto-generate on a schedule</span></summary>
+          <div class="fold-body">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
             <input type="checkbox" id="modal-preset-is-recurring" style="width: 16px; height: 16px; cursor: pointer;" />
             <label for="modal-preset-is-recurring"
@@ -2001,11 +2396,8 @@
                 <input type="date" id="modal-preset-start-date" class="form-input" />
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Auto-Generated Status</label>
-                <select id="modal-preset-auto-status" class="form-select">
-                  <option value="draft" selected>Save as Draft (for review)</option>
-                  <option value="sent">Save & Mark Sent</option>
-                </select>
+                <label class="form-label">Creates</label>
+                <div class="field-hint" style="margin-top: 10px;">A draft for review. Nothing is sent automatically.</div>
               </div>
             </div>
             <p style="font-size: 0.76rem; color: var(--text-muted); margin: 8px 0 0 0;">
@@ -2013,13 +2405,13 @@
               matching schedule dates.
             </p>
           </div>
-        </div>
+          </div>
+        </details>
 
         <!-- SAVED EMAIL DRAFT -->
-        <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-bottom: 12px;">
-          <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px;">
-            Email Draft (pre-fills the Send window)
-          </div>
+        <details class="fold" id="fold-email">
+          <summary>Email draft<span class="fold-hint">Pre-fills the Send window</span></summary>
+          <div class="fold-body">
           <div class="form-group">
             <label class="form-label">To</label>
             <input type="text" id="modal-preset-email-to" class="form-input"
@@ -2044,15 +2436,12 @@
             Filled in per invoice: {client_name} {sender_name} {invoice_number} {total} {issue_date} {due_date}
             {month} {last_month} {year}. The sender profile's email signature is added below the message.
           </p>
-        </div>
+          </div>
+        </details>
 
-        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 10px 0;">
-          This will save current line items, discount, tax, payment instructions, terms, and optional recurring rules as
-          a reusable template for the selected client.
-        </p>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close="modal-preset">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Preset</button>
+          <button type="button" class="btn btn-ghost" data-close="modal-preset">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save preset</button>
         </div>
       </form>
     </div>
@@ -2489,7 +2878,7 @@
     document.getElementById('builder-client-id').addEventListener('change', handleClientSelectChange);
 
     // Apply Preset logic
-    function applySelectedPreset(customPreset = null) {
+    async function applySelectedPreset(customPreset = null) {
       let p = customPreset;
       if (!p) {
         const presetSelect = document.getElementById('builder-client-presets');
@@ -2529,10 +2918,25 @@
       if (typeof itemsList === 'string') {
         try { itemsList = JSON.parse(itemsList); } catch (e) { itemsList = []; }
       }
+      let hoursByCalendar = null;
+      if (Array.isArray(itemsList) && itemsList.some(it => it.hours_calendar)) {
+        try {
+          const res = await fetch(`/api/invoices/hours?range=${encodeURIComponent(p.hours_range || 'last_month')}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to load hours');
+          hoursByCalendar = { __all__: data.total_hours };
+          data.calendars.forEach(c => { if (!c.error) hoursByCalendar[c.name] = c.hours; });
+        } catch (err) {
+          showToast(`Calendar hours not applied: ${err.message}`, 'error');
+        }
+      }
       if (Array.isArray(itemsList) && itemsList.length > 0) {
         itemsList.forEach(it => {
           const desc = it.description || it.desc || '';
-          const qty = (it.quantity !== undefined ? it.quantity : it.qty) ?? 1;
+          let qty = (it.quantity !== undefined ? it.quantity : it.qty) ?? 1;
+          if (it.hours_calendar && hoursByCalendar && hoursByCalendar[it.hours_calendar] !== undefined) {
+            qty = hoursByCalendar[it.hours_calendar];
+          }
           const price = (it.unit_price !== undefined ? it.unit_price : it.price) ?? 0;
           addItemRow(desc, qty, price);
         });
@@ -2583,7 +2987,22 @@
       document.getElementById('modal-preset-items-tbody').innerHTML = '';
     }
 
-    function addPresetModalItemRow(desc = '', qty = 1, unitPrice = 0) {
+    let hoursSources = [];
+
+    function hoursSourceOptions(selected) {
+      const opts = [['', 'Enter quantity manually'], ['__all__', 'All calendars']]
+        .concat(hoursSources.map(n => [n, n]));
+      if (selected && !opts.some(o => o[0] === selected)) opts.push([selected, `${selected} (not configured)`]);
+      return opts.map(([v, label]) =>
+        `<option value="${escapeHtml(v)}"${v === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
+    }
+
+    function updatePresetHoursPeriodVisibility() {
+      const any = Array.from(document.querySelectorAll('#modal-preset-items-tbody .modal-item-hours')).some(s => s.value);
+      document.getElementById('modal-preset-hours-period').style.display = any ? 'flex' : 'none';
+    }
+
+    function addPresetModalItemRow(desc = '', qty = 1, unitPrice = 0, hoursCalendar = '') {
       const tbody = document.getElementById('modal-preset-items-tbody');
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -2591,7 +3010,13 @@
           <input type="text" class="form-input modal-item-desc" style="padding: 4px 8px; font-size: 0.82rem;" placeholder="Description..." value="${escapeHtml(desc)}" required />
         </td>
         <td style="padding: 4px 6px;">
-          <input type="number" class="form-input modal-item-qty" style="padding: 4px 6px; font-size: 0.82rem; text-align: center;" value="${qty}" min="0.01" step="any" required />
+          <div class="qty-cell">
+            <input type="number" class="form-input modal-item-qty" style="padding: 4px 6px; font-size: 0.82rem; text-align: center;" value="${qty}" min="0.01" step="any" required />
+            <select class="form-select modal-item-hours" title="Quantity comes from this calendar's hours" style="display: none; height: 32px; padding: 0 24px 0 8px; font-size: 0.8rem;">${hoursSourceOptions(hoursCalendar)}</select>
+            <button type="button" class="qty-cal-btn" title="Fill quantity from calendar hours">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+          </div>
         </td>
         <td style="padding: 4px 6px;">
           <input type="number" class="form-input modal-item-price" style="padding: 4px 6px; font-size: 0.82rem; text-align: right;" value="${unitPrice}" min="0" step="0.01" required />
@@ -2619,17 +3044,35 @@
         totalTd.textContent = `$${(q * p).toFixed(2)}`;
       }
 
+      const hoursSelect = tr.querySelector('.modal-item-hours');
+      const calBtn = tr.querySelector('.qty-cal-btn');
+      function syncHoursLink() {
+        const linked = !!hoursSelect.value;
+        qtyInput.style.display = linked ? 'none' : '';
+        hoursSelect.style.display = linked ? '' : 'none';
+        calBtn.classList.toggle('active', linked);
+        totalTd.textContent = linked ? 'auto' : `$${((parseFloat(qtyInput.value) || 0) * (parseFloat(priceInput.value) || 0)).toFixed(2)}`;
+        updatePresetHoursPeriodVisibility();
+      }
+      hoursSelect.addEventListener('change', syncHoursLink);
+      calBtn.addEventListener('click', () => {
+        hoursSelect.value = hoursSelect.value ? '' : (hoursSources[0] || '__all__');
+        syncHoursLink();
+      });
+
       qtyInput.addEventListener('input', updateRowTotal);
-      priceInput.addEventListener('input', updateRowTotal);
+      priceInput.addEventListener('input', () => { if (!hoursSelect.value) updateRowTotal(); });
 
       tr.querySelector('.modal-item-del').addEventListener('click', () => {
         tr.remove();
         if (tbody.querySelectorAll('tr').length === 0) {
           addPresetModalItemRow('', 1, 0);
         }
+        updatePresetHoursPeriodVisibility();
       });
 
       tbody.appendChild(tr);
+      syncHoursLink();
     }
 
     function getPresetModalItems() {
@@ -2642,7 +3085,12 @@
           const desc = descInput.value.trim();
           const qty = parseFloat(qtyInput.value) || 0;
           const unit_price = parseFloat(priceInput.value) || 0;
-          if (desc) items.push({ description: desc, quantity: qty, unit_price: unit_price });
+          const hoursCalendar = tr.querySelector('.modal-item-hours').value;
+          if (desc) {
+            const item = { description: desc, quantity: qty || 1, unit_price: unit_price };
+            if (hoursCalendar) item.hours_calendar = hoursCalendar;
+            items.push(item);
+          }
         }
       });
       return items;
@@ -2709,6 +3157,9 @@
       document.getElementById('modal-preset-tax-rate').value = '0.0';
       document.getElementById('modal-preset-payment').value = '';
       document.getElementById('modal-preset-notes').value = '';
+      document.getElementById('modal-preset-hours-range').value = 'last_month';
+      document.getElementById('fold-recurring').open = false;
+      document.getElementById('fold-email').open = false;
 
       document.getElementById('modal-preset-is-recurring').checked = false;
       document.getElementById('modal-preset-recurring-options').style.display = 'none';
@@ -2717,7 +3168,6 @@
       document.getElementById('modal-preset-recurrence-day-month').value = '1';
       document.getElementById('modal-preset-recurrence-day-week').value = '4';
       document.getElementById('modal-preset-start-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('modal-preset-auto-status').value = 'draft';
       setPresetEmailFields({});
 
       clearPresetModalItemRows();
@@ -2746,6 +3196,7 @@
         document.getElementById('modal-preset-tax-rate').value = Number(p.tax_rate || 0).toFixed(1);
         document.getElementById('modal-preset-payment').value = p.payment_instructions || '';
         document.getElementById('modal-preset-notes').value = p.notes || '';
+        document.getElementById('modal-preset-hours-range').value = p.hours_range || 'last_month';
         setPresetEmailFields(p);
 
         clearPresetModalItemRows();
@@ -2758,11 +3209,14 @@
             const desc = it.description || it.desc || '';
             const qty = (it.quantity !== undefined ? it.quantity : it.qty) ?? 1;
             const price = (it.unit_price !== undefined ? it.unit_price : it.price) ?? 0;
-            addPresetModalItemRow(desc, qty, price);
+            addPresetModalItemRow(desc, qty, price, it.hours_calendar || '');
           });
         } else {
           addPresetModalItemRow('', 1, 0);
         }
+
+        document.getElementById('fold-recurring').open = !!p.is_recurring;
+        document.getElementById('fold-email').open = !!(p.email_to || p.email_cc || p.email_subject || p.email_message);
 
         if (p.is_recurring) {
           document.getElementById('modal-preset-is-recurring').checked = true;
@@ -2775,7 +3229,6 @@
             document.getElementById('modal-preset-recurrence-day-week').value = String(p.recurrence_day || 4);
           }
           document.getElementById('modal-preset-start-date').value = p.recurrence_start_date || '';
-          document.getElementById('modal-preset-auto-status').value = p.auto_status || 'draft';
         } else {
           document.getElementById('modal-preset-is-recurring').checked = false;
           document.getElementById('modal-preset-recurring-options').style.display = 'none';
@@ -2784,7 +3237,6 @@
           document.getElementById('modal-preset-recurrence-day-month').value = '1';
           document.getElementById('modal-preset-recurrence-day-week').value = '4';
           document.getElementById('modal-preset-start-date').value = new Date().toISOString().split('T')[0];
-          document.getElementById('modal-preset-auto-status').value = 'draft';
         }
 
         openModal('modal-preset');
@@ -2911,9 +3363,7 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div style="text-align: center; color: var(--text-muted); padding: 40px; border: 1px dashed var(--border); border-radius: var(--radius);">
-            No presets or recurring jobs found matching criteria. Click <b>+ New Preset / Schedule</b> to create one.
-          </div>
+          <div class="cell-empty">No presets match these filters. Click <b>+ New preset</b> to create one.</div>
         `;
         return;
       }
@@ -2921,106 +3371,73 @@
       const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
       container.innerHTML = filtered.map(p => {
-        let recurrenceLabel = '<span class="status-badge draft" style="font-size: 0.72rem;">On-Demand Template</span>';
+        let scheduleText = '';
         if (p.is_recurring) {
-          let scheduleDesc = '';
           if (p.recurrence_type === 'monthly') {
             const d = parseInt(p.recurrence_day) || 1;
-            scheduleDesc = d === 31 ? 'Monthly on Last Day' : `Monthly on ${d}${getOrdinalSuffix(d)}`;
+            scheduleText = d === 31 ? 'Monthly on last day' : `Monthly on the ${d}${getOrdinalSuffix(d)}`;
           } else if (p.recurrence_type === 'biweekly') {
-            scheduleDesc = `Every other ${dayNames[p.recurrence_day] || 'Fri'}`;
+            scheduleText = `Every other ${dayNames[p.recurrence_day] || 'Fri'}`;
           } else if (p.recurrence_type === 'weekly') {
-            scheduleDesc = `Weekly on ${dayNames[p.recurrence_day] || 'Fri'}`;
+            scheduleText = `Weekly on ${dayNames[p.recurrence_day] || 'Fri'}`;
           }
-          const autoStatusBadge = p.auto_status === 'sent'
-            ? '<span class="status-badge paid" style="font-size: 0.7rem;">Auto-Sent</span>'
-            : '<span class="status-badge draft" style="font-size: 0.7rem;">Auto-Draft</span>';
-          recurrenceLabel = `
-            <span class="status-badge sent" style="font-size: 0.72rem;">🔁 ${scheduleDesc}</span>
-            ${autoStatusBadge}
-          `;
         }
 
         const items = Array.isArray(p.items) ? p.items : [];
-        let itemsHtml = '';
-        let subtotal = 0;
-        if (items.length > 0) {
-          itemsHtml = items.map(it => {
-            const lineAmt = (parseFloat(it.quantity) || 0) * (parseFloat(it.unit_price) || 0);
-            subtotal += lineAmt;
-            return `
-              <div style="display: flex; justify-content: space-between; font-size: 0.8rem; padding: 2px 0;">
-                <span>${escapeHtml(it.description)} <span style="color: var(--text-muted);">(${it.quantity} &times; $${Number(it.unit_price).toFixed(2)})</span></span>
-                <span style="font-family: var(--font-mono); font-weight: 600;">$${lineAmt.toFixed(2)}</span>
-              </div>
-            `;
-          }).join('');
-        } else {
-          itemsHtml = '<div style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">No line items specified.</div>';
-        }
-
+        let subtotal = items.reduce((n, it) => n + (parseFloat(it.quantity) || 0) * (parseFloat(it.unit_price) || 0), 0);
         const discount = parseFloat(p.discount_amount) || 0;
         const taxRate = parseFloat(p.tax_rate) || 0;
         const discounted = Math.max(0, subtotal - discount);
         const taxAmt = discounted * (taxRate / 100.0);
         const grandTotal = discounted + taxAmt;
 
+        const lines = items.length
+          ? items.map(it => {
+              const qty = it.hours_calendar
+                ? `calendar hours &times; $${Number(it.unit_price).toFixed(2)}`
+                : `${it.quantity} &times; $${Number(it.unit_price).toFixed(2)}`;
+              return `<div class="preset-line">${escapeHtml(it.description)}<span class="qty">${qty}</span></div>`;
+            }).join('')
+          : '<div class="preset-line"><span class="qty">No line items</span></div>';
+        const hasAuto = items.some(it => it.hours_calendar);
+
+        const meta1 = [];
+        if (p.is_recurring) {
+          meta1.push(`<span class="on">${scheduleText}</span>`);
+          meta1.push('Creates a draft');
+        } else {
+          meta1.push('On-demand template');
+        }
+        meta1.push(`Due in ${p.default_due_days || 0} days`);
+
+        const meta2 = [escapeHtml(p.client_name || 'Client #' + p.client_id)];
+        if (p.sender_name) meta2.push(escapeHtml(p.sender_name));
+        if (p.is_recurring && p.last_generated_date) meta2.push(`Last generated ${p.last_generated_date}`);
+
         return `
-          <div style="background: var(--muted); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
-              <div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <strong style="font-size: 1.05rem; color: var(--text-main);">${escapeHtml(p.preset_name)}</strong>
-                  ${recurrenceLabel}
-                  <span class="status-badge paid" style="font-size: 0.72rem;">Due +${p.default_due_days || 0}d</span>
-                </div>
-                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
-                  Client: <strong style="color: var(--text-main);">${escapeHtml(p.client_name || 'Client #' + p.client_id)}</strong>
-                  ${p.sender_name ? ` • Sender: <span>${escapeHtml(p.sender_name)}</span>` : ''}
-                  ${p.is_recurring && p.last_generated_date ? ` • Last generated: <strong>${p.last_generated_date}</strong>` : ''}
-                </div>
-              </div>
-              <div style="display: flex; gap: 8px; align-items: center;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="usePresetInBuilder(${p.id})" title="Create invoice with this preset">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                  </svg>
-                  Use in Builder
-                </button>
-                <button type="button" class="icon-btn" onclick="openEditPresetModal(${p.id})" title="Edit Preset">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
-                </button>
-                <button type="button" class="icon-btn danger" onclick="deletePresetById(${p.id})" title="Delete Preset">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                </button>
-              </div>
+          <div class="preset-row">
+            <div>
+              <div class="preset-title">${escapeHtml(p.preset_name)}</div>
+              <div class="preset-meta">${meta1.join('<span class="sep">&middot;</span>')}</div>
+              <div class="preset-meta">${meta2.join('<span class="sep">&middot;</span>')}</div>
             </div>
-
-            <!-- ITEMS BOX -->
-            <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;">
-              <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 6px;">
-                Line Items (${items.length})
-              </div>
-              ${itemsHtml}
-              <div style="border-top: 1px dashed var(--border); margin-top: 8px; padding-top: 6px; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700;">
-                <span>Estimated Total:</span>
-                <span style="font-family: var(--font-mono); color: var(--primary-blue);">$${grandTotal.toFixed(2)}</span>
-              </div>
+            <div class="preset-lines">${lines}</div>
+            <div class="preset-total">${hasAuto ? 'varies' : '$' + grandTotal.toFixed(2)}</div>
+            <div class="preset-actions">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="usePresetInBuilder(${p.id})" title="Create an invoice from this preset">Use in builder &rarr;</button>
+              <button type="button" class="icon-btn" onclick="openEditPresetModal(${p.id})" title="Edit preset">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn danger" onclick="deletePresetById(${p.id})" title="Delete preset">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
             </div>
-
-            ${(p.payment_instructions || p.notes) ? `
-              <div style="display: flex; gap: 16px; margin-top: 10px; font-size: 0.78rem; color: var(--text-secondary);">
-                ${p.payment_instructions ? `<div><strong>Remittance:</strong> ${escapeHtml(p.payment_instructions).slice(0, 80)}...</div>` : ''}
-                ${p.notes ? `<div><strong>Notes:</strong> ${escapeHtml(p.notes).slice(0, 80)}...</div>` : ''}
-              </div>
-            ` : ''}
           </div>
         `;
       }).join('');
@@ -3101,8 +3518,8 @@
       if (allInvoices.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 40px;">
-              No invoices found matching current criteria. Click <b>+ New Invoice</b> to create one.
+            <td colspan="8" class="cell-empty">
+              No invoices match these filters. Click <b>+ New Invoice</b> to create one.
             </td>
           </tr>
         `;
@@ -3113,63 +3530,26 @@
         const totalFormatted = `$${Number(inv.total_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         return `
           <tr>
-            <td style="font-weight: 700; font-family: var(--font-mono); color: var(--primary-blue);">
-              <a href="/invoices/${inv.id}/preview" target="_blank" style="text-decoration: none; color: inherit;">
-                ${escapeHtml(inv.invoice_number)}
-              </a>
+            <td class="cell-mono">
+              <a class="inv-link" href="/invoices/${inv.id}/preview" target="_blank">${escapeHtml(inv.invoice_number)}</a>
             </td>
-            <td>${escapeHtml(inv.sender_name_snapshot)}</td>
-            <td style="font-weight: 600;">${escapeHtml(inv.client_name_snapshot)}</td>
-            <td>${inv.issue_date}</td>
-            <td>${inv.due_date}</td>
-            <td style="text-align: right; font-weight: 700; font-family: var(--font-mono);">${totalFormatted}</td>
+            <td class="cell-muted">${escapeHtml(inv.sender_name_snapshot)}</td>
+            <td class="cell-strong">${escapeHtml(inv.client_name_snapshot)}</td>
+            <td class="cell-muted">${inv.issue_date}</td>
+            <td class="cell-muted">${inv.due_date}</td>
+            <td class="cell-mono cell-strong" style="text-align: right;">${totalFormatted}</td>
+            <td><span class="status-badge ${inv.status}">${inv.status}</span></td>
             <td>
-              <span class="status-badge ${inv.status}">${inv.status}</span>
-            </td>
-            <td style="text-align: right;">
-              <div class="action-icons" style="justify-content: flex-end;">
-                <a href="/invoices/${inv.id}/preview" target="_blank" class="icon-btn" title="Preview Print View">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </a>
-                <a href="/api/invoices/${inv.id}/pdf" class="icon-btn" title="Download Vector PDF">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                  </svg>
-                </a>
-                <button type="button" class="icon-btn" onclick="editInvoice(${inv.id})" title="Edit Invoice">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              <div class="action-icons">
+                <button type="button" class="icon-btn" onclick="openEmailModal(${inv.id})" title="Email invoice">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                   </svg>
                 </button>
-                <button type="button" class="icon-btn" onclick="duplicateInvoice(${inv.id})" title="Duplicate to New Draft">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                </button>
-                ${inv.status !== 'paid' ? `
-                  <button type="button" class="icon-btn" onclick="updateInvoiceStatus(${inv.id}, 'paid')" title="Mark as Paid">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </button>
-                ` : ''}
-                <button type="button" class="icon-btn" onclick="openEmailModal(${inv.id})" title="Email Invoice">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="22" y1="2" x2="11" y2="13"></line>
-                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
-                <button type="button" class="icon-btn danger" onclick="deleteInvoice(${inv.id})" title="Delete Invoice">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <button type="button" class="icon-btn" onclick="openRowMenu(event, ${inv.id}, '${inv.status}')" title="More actions">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle>
                   </svg>
                 </button>
               </div>
@@ -3178,6 +3558,43 @@
         `;
       }).join('');
     }
+
+    // Row action menu (single floating menu so the table never clips it)
+    function closeRowMenu() {
+      const m = document.getElementById('row-menu');
+      if (m) m.remove();
+    }
+
+    function openRowMenu(ev, id, status) {
+      ev.stopPropagation();
+      const wasOpen = document.getElementById('row-menu');
+      closeRowMenu();
+      if (wasOpen && wasOpen.dataset.id === String(id)) return;
+
+      const menu = document.createElement('div');
+      menu.id = 'row-menu';
+      menu.className = 'row-menu';
+      menu.dataset.id = String(id);
+      menu.innerHTML = `
+        <a href="/invoices/${id}/preview" target="_blank">Preview</a>
+        <a href="/api/invoices/${id}/pdf">Download PDF</a>
+        <button type="button" onclick="editInvoice(${id})">Edit</button>
+        <button type="button" onclick="duplicateInvoice(${id})">Duplicate as draft</button>
+        ${status !== 'paid' ? `<button type="button" onclick="updateInvoiceStatus(${id}, 'paid')">Mark as paid</button>` : ''}
+        <div class="menu-sep"></div>
+        <button type="button" class="danger" onclick="deleteInvoice(${id})">Delete</button>
+      `;
+      document.body.appendChild(menu);
+
+      const r = ev.currentTarget.getBoundingClientRect();
+      const top = r.bottom + 4 + menu.offsetHeight > window.innerHeight ? r.top - menu.offsetHeight - 4 : r.bottom + 4;
+      menu.style.top = `${Math.max(8, top)}px`;
+      menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`;
+    }
+
+    document.addEventListener('click', closeRowMenu);
+    window.addEventListener('scroll', closeRowMenu, true);
+    window.addEventListener('resize', closeRowMenu);
 
     // -----------------------------------------------------------------------
     // BUILDER FUNCTIONALITY
@@ -3823,11 +4240,13 @@
 
     // GATHER BUILDER DATA
     function gatherInvoiceData(forcedStatus = null) {
-      const clientName = document.getElementById('builder-client-name').value.trim();
-      if (!clientName) {
-        showToast('Please provide a client name.', 'error');
+      const clientId = document.getElementById('builder-client-id').value;
+      const client = allClients.find(c => String(c.id) === String(clientId));
+      if (!client) {
+        showToast('Choose an existing client. Add new clients in Clients & Senders.', 'error');
         return null;
       }
+      const clientName = client.name;
 
       const rows = document.querySelectorAll('#builder-items-tbody tr');
       const items = [];
@@ -4094,8 +4513,6 @@
         ? parseInt(document.getElementById('modal-preset-recurrence-day-month').value) || 1
         : parseInt(document.getElementById('modal-preset-recurrence-day-week').value) || 0;
       const recStartDate = document.getElementById('modal-preset-start-date').value || '';
-      const autoStatus = document.getElementById('modal-preset-auto-status').value || 'draft';
-
       const payload = {
         client_id: parseInt(clientId),
         sender_id: parseInt(senderId),
@@ -4110,7 +4527,8 @@
         recurrence_type: recType,
         recurrence_day: recDay,
         recurrence_start_date: recStartDate,
-        auto_status: autoStatus
+        auto_status: 'draft',
+        hours_range: document.getElementById('modal-preset-hours-range').value
       };
       PRESET_EMAIL_FIELDS.forEach(k => {
         payload[`email_${k}`] = document.getElementById(`modal-preset-email-${k}`).value.trim();
@@ -4266,6 +4684,10 @@
       await loadSummary();
       await loadSenders();
       await loadClients();
+      try {
+        const r = await fetch('/api/invoices/hours/sources');
+        hoursSources = r.ok ? await r.json() : [];
+      } catch (e) { hoursSources = []; }
       await loadPresets();
       await loadInvoices();
       resetBuilder();

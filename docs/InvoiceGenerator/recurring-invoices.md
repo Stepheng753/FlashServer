@@ -28,7 +28,7 @@ For the target date (`?date=YYYY-MM-DD`, default today in `America/Los_Angeles`;
 2. Skip presets whose `last_generated_date` equals the target date. This makes repeated calls on the same day safe.
 3. Skip presets that are not due, or whose client no longer exists.
 4. Pick the preset's sender, or the first sender if that one is gone.
-5. Create an invoice: next sequential number, `issue_date` = target date, `due_date` = target date + `default_due_days` (14 if unset), status from `auto_status` (`draft` by default), items, discount, tax, payment instructions and notes from the preset.
+5. Create an invoice: next sequential number, `issue_date` = target date, `due_date` = target date + `default_due_days` (14 if unset), status always `draft`, items, discount, tax, payment instructions and notes from the preset.
 6. Set `last_generated_date` on the preset.
 
 Response:
@@ -45,7 +45,7 @@ Response:
 
 Both `GET` and `POST` are accepted on the route.
 
-Generated invoices remember their preset, so the send window is pre-filled from its saved email fields. An `auto_status` of `sent` only sets the status; it does not email anything.
+Generated invoices remember their preset, so the send window is pre-filled from its saved email fields. Recurring invoices are always created as drafts and are never emailed automatically.
 
 ---
 
