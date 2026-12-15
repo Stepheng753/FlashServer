@@ -564,6 +564,16 @@ def update_task(task_id, text=None, category=None, completed=None, display_order
     return get_task_by_id(task_id)
 
 
+def reorder_categories(names):
+    """Sets categories' display_order to the position of each name in `names`."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        for idx, name in enumerate(names, start=1):
+            cursor.execute("UPDATE categories SET display_order = ? WHERE name = ? COLLATE NOCASE", (idx, str(name)))
+        conn.commit()
+    return True
+
+
 def reorder_tasks(items):
     """
     Batch updates tasks display_order and optional category.

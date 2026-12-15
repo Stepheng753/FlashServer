@@ -265,6 +265,14 @@ class TestTodoRoutes(TodoDbTestCase):
         tasks = self.client.get("/api/todo/items?category=Category 1").get_json()["tasks"]
         self.assertEqual([t["text"] for t in tasks], ["b", "a"])
 
+    def test_reorder_categories(self):
+        self.assertEqual(self.client.post("/api/todo/categories/reorder", json={"names": "x"}).status_code, 400)
+        names = [c["name"] for c in self.client.get("/api/todo/categories").get_json()["categories"]]
+        flipped = list(reversed(names))
+        self.assertTrue(self.client.post("/api/todo/categories/reorder", json={"names": flipped}).get_json()["success"])
+        after = [c["name"] for c in self.client.get("/api/todo/categories").get_json()["categories"]]
+        self.assertEqual(after, flipped)
+
     def test_category_lifecycle(self):
         self.assertEqual(self.client.post("/api/todo/categories", json={"name": ""}).status_code, 400)
         created = self.client.post("/api/todo/categories", json={"name": "Side", "color": "#112233"})

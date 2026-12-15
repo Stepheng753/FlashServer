@@ -34,6 +34,7 @@ All endpoints are protected by HTTP Basic Authentication.
 | `PATCH /api/todo/items/<id>` | `PATCH` | Updates task text, category, completion status, `day_tag`, or `size_tag`. |
 | `DELETE /api/todo/items/<id>` | `DELETE`| Permanently deletes an individual task. |
 | `POST /api/todo/reorder` | `POST` | Reorders tasks within a category by persisting an array of task IDs in sequence. |
+| `POST /api/todo/categories/reorder` | `POST` | Saves category order from `{"names": [...]}`. |
 | `POST /api/todo/archive-completed` | `POST` | Manually archives all currently completed tasks immediately. |
 | `POST /api/todo/archive-all` | `POST` | Archives all active tasks regardless of completion. |
 | `POST /api/todo/items/<id>/restore` | `POST` | Restores an archived task back to active status. |

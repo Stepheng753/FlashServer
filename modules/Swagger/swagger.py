@@ -795,6 +795,29 @@ OPENAPI_SPEC = {
                 }
             }
         },
+        "/api/todo/categories/reorder": {
+            "post": {
+                "tags": ["To Do"],
+                "summary": "Reorder Categories",
+                "description": "Saves the display order of categories. Names not listed keep their current order value.",
+                "requestBody": {
+                    "required": True,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["names"],
+                                "properties": {"names": {"type": "array", "items": {"type": "string"}, "description": "Category names in the desired order."}}
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {"description": "Order saved."},
+                    "400": {"description": "names list expected."}
+                }
+            }
+        },
         "/api/todo/reorder": {
             "post": {
                 "tags": ["To Do"],

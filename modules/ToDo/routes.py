@@ -19,6 +19,7 @@ from .db import (
     add_task,
     update_task,
     reorder_tasks,
+    reorder_categories,
     archive_completed_now,
     archive_all,
     restore_task,
@@ -270,6 +271,17 @@ def api_restore_item(item_id):
     if not task:
         return jsonify({"error": "Task not found."}), 404
     return jsonify({"success": True, "task": task})
+
+
+@todo_bp.route("/api/todo/categories/reorder", methods=["POST"])
+def api_reorder_categories():
+    """Saves the order of categories. Body: {"names": ["Work", "Home", ...]}."""
+    data = request.get_json(force=True, silent=True) or {}
+    names = data.get("names")
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        return jsonify({"error": "names list expected."}), 400
+    reorder_categories(names)
+    return jsonify({"success": True})
 
 
 @todo_bp.route("/api/todo/reorder", methods=["POST"])

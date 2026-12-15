@@ -28,6 +28,7 @@ Active tasks in a category are kept in two groups: uncompleted first, completed 
 * **Restored tasks** come back uncompleted and are placed the same way.
 * `get_tasks("active")` renumbers `display_order` so the values stay contiguous.
 * `POST /api/todo/reorder` takes `{"items": [...]}` and writes the new order (and category) for each item.
+* `POST /api/todo/categories/reorder` takes `{"names": [...]}` and sets each category's `display_order` to its position in the list. The board calls it after you drag a category by its header.
 
 ---
 

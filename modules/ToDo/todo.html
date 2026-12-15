@@ -397,6 +397,8 @@
       flex-shrink: 0;
     }
 
+    .category-box.cat-dragging { opacity: 0.5; }
+
     .cat-header-left {
       display: flex;
       align-items: center;
@@ -2406,13 +2408,55 @@
 
         const catHeaderEl = catBox.querySelector('.cat-header');
         if (catHeaderEl) {
-          catHeaderEl.style.cursor = 'pointer';
+          catHeaderEl.style.cursor = 'grab';
           catHeaderEl.setAttribute('title', currentView === 'active'
-            ? 'Double-click to edit name/color, archive category, or archive all tasks'
+            ? 'Drag to reorder. Double-click to edit name/color, archive category, or archive all tasks'
             : 'Double-click to edit name/color or delete all archived tasks');
           catHeaderEl.addEventListener('dblclick', (e) => {
             e.stopPropagation();
             openCategoryModal('edit', cat);
+          });
+        }
+
+        const catHandle = catBox.querySelector('.cat-header');
+        if (catHandle) {
+          // Only draggable while grabbing the handle, so task dragging is unaffected
+          catHandle.addEventListener('mousedown', () => { catBox.draggable = true; });
+          catHandle.addEventListener('mouseup', () => { catBox.draggable = false; });
+          catBox.addEventListener('dragstart', (e) => {
+            if (e.target !== catBox) return;
+            catBox.classList.add('cat-dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'category:' + cat.name);
+          });
+          catBox.addEventListener('dragend', async () => {
+            if (!catBox.classList.contains('cat-dragging')) return;
+            catBox.classList.remove('cat-dragging');
+            catBox.draggable = false;
+            const names = Array.from(document.querySelectorAll('#todo-grid .category-box')).map(b => b.dataset.category);
+            names.forEach((n, i) => { const c = categories.find(x => x.name === n); if (c) c.display_order = i + 1; });
+            categories.sort((a, b) => a.display_order - b.display_order);
+            try {
+              await fetch('/api/todo/categories/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ names })
+              });
+            } catch (err) {
+              showToast('Error saving category order');
+              await loadBoardData();
+            }
+          });
+          catBox.addEventListener('dragover', (e) => {
+            const dragging = document.querySelector('.category-box.cat-dragging');
+            if (!dragging || dragging === catBox) return;
+            e.preventDefault();
+            const r = catBox.getBoundingClientRect();
+            const d = dragging.getBoundingClientRect();
+            const sameRow = Math.abs(r.top - d.top) < 10;
+            const before = sameRow ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
+            if (before) catBox.parentNode.insertBefore(dragging, catBox);
+            else catBox.parentNode.insertBefore(dragging, catBox.nextSibling);
           });
         }
 
