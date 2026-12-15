@@ -560,12 +560,22 @@ def record_snapshot(note="", net_worth_change=None):
         return snapshot_id
 
 
-def get_historical_snapshots(timeframe="all", account_id=None):
+HISTORY_GROUPS = {
+    "cash": ("cash", "checking", "savings"),
+    "credit": ("credit", "credit_card"),
+    "investment": ("investment", "investments", "retirement"),
+    "property_mortgage": ("property", "real_estate", "mortgage", "loan"),
+}
+
+
+def get_historical_snapshots(timeframe="all", account_id=None, groups=None):
     """
     Returns time series snapshots formatted for Chart.js.
     Supports timeframes: '1m', '3m', '6m', '1y', 'all'.
     If account_id is given, returns that account's balance history in the
     'net_worth' series (other series are zero-filled).
+    If groups (list of HISTORY_GROUPS keys) is given, returns 'series' mapping
+    each group key to the summed balance of its accounts per snapshot.
     """
     now = datetime.now(APP_TIMEZONE)
     cutoff = None
@@ -582,7 +592,15 @@ def get_historical_snapshots(timeframe="all", account_id=None):
 
     with get_connection() as conn:
         cursor = conn.cursor()
-        if account_id:
+        if groups:
+            query = """SELECT s.timestamp, a.account_type, s.balance
+                FROM account_snapshots s JOIN accounts a ON a.id = s.account_id"""
+            params = []
+            if cutoff:
+                query += " WHERE s.timestamp >= ?"
+                params.append(cutoff)
+            cursor.execute(query + " ORDER BY s.timestamp ASC;", params)
+        elif account_id:
             query = "SELECT balance, timestamp FROM account_snapshots WHERE account_id = ?"
             params = [account_id]
             if cutoff:
@@ -602,7 +620,16 @@ def get_historical_snapshots(timeframe="all", account_id=None):
             """)
         rows = [dict(r) for r in cursor.fetchall()]
 
-    if account_id:
+    if groups:
+        by_ts = {}
+        for r in rows:
+            entry = by_ts.setdefault(r["timestamp"], {"timestamp": r["timestamp"], "groups": {g: 0.0 for g in groups}})
+            for g in groups:
+                if (r["account_type"] or "").lower() in HISTORY_GROUPS[g]:
+                    entry["groups"][g] += r["balance"]
+        rows = [dict(e, net_worth=0, total_assets=0, total_liabilities=0, liquid_cash=0,
+                     investments=0, mortgage_debt=0, credit_debt=0) for e in by_ts.values()]
+    elif account_id:
         rows = [{
             "timestamp": r["timestamp"], "net_worth": r["balance"], "total_assets": 0,
             "total_liabilities": 0, "liquid_cash": 0, "investments": 0,
@@ -643,6 +670,7 @@ def get_historical_snapshots(timeframe="all", account_id=None):
     investments = []
     mortgage = []
     credit = []
+    series = {g: [] for g in (groups or [])}
 
     for r in filtered_rows:
         ts = r["timestamp"]
@@ -663,6 +691,8 @@ def get_historical_snapshots(timeframe="all", account_id=None):
         investments.append(round(r["investments"], 2))
         mortgage.append(round(r["mortgage_debt"], 2))
         credit.append(round(r["credit_debt"], 2))
+        for g in series:
+            series[g].append(round(r["groups"][g], 2))
 
     return {
         "timeframe": timeframe_lower,
@@ -674,6 +704,7 @@ def get_historical_snapshots(timeframe="all", account_id=None):
         "investments": investments,
         "mortgage": mortgage,
         "credit": credit,
+        "series": series,
         "count": len(labels)
     }
 

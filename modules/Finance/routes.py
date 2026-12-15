@@ -10,6 +10,7 @@ from .db import (
     upsert_account,
     delete_account,
     get_historical_snapshots,
+    HISTORY_GROUPS,
     get_summary,
     record_snapshot,
     get_setting,
@@ -81,7 +82,8 @@ def api_history():
     timeframe = request.args.get("timeframe", "all")
     account_id = request.args.get("account_id") or None
     try:
-        history_data = get_historical_snapshots(timeframe=timeframe, account_id=account_id)
+        groups = [g for g in request.args.get("groups", "").split(",") if g in HISTORY_GROUPS]
+        history_data = get_historical_snapshots(timeframe=timeframe, account_id=account_id, groups=groups or None)
         return jsonify({"status": "success", "data": history_data})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500

@@ -469,6 +469,92 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
+    .chart-tf,
+    .chart-filters {
+      display: flex;
+      align-items: center;
+    }
+
+    .chart-tf {
+      gap: 2px;
+    }
+
+    .chart-tf button,
+    .chart-filters button {
+      position: relative;
+      background: transparent;
+      border: none;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .chart-tf button {
+      padding: 6px 8px;
+    }
+
+    .chart-filters {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 20px;
+      margin-top: 14px;
+    }
+
+    .chart-filters button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .chart-filters button .mark {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--gc);
+      opacity: 0.5;
+      transition: opacity 0.15s ease;
+    }
+
+    .chart-tf button:hover,
+    .chart-filters button:hover,
+    .chart-tf button.active,
+    .chart-filters button.active {
+      color: var(--text-main);
+    }
+
+    .chart-filters button.active .mark {
+      opacity: 1;
+    }
+
+    .chart-tf button::after,
+    .chart-filters button::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--gc, var(--text-main));
+      transform: scaleX(0);
+      transition: transform 0.2s ease;
+    }
+
+    .chart-tf button::after {
+      left: 8px;
+      right: 8px;
+    }
+
+    .chart-tf button.active::after,
+    .chart-filters button.active::after {
+      transform: scaleX(1);
+    }
+
     .chart-wrapper {
       position: relative;
       width: 100%;
@@ -1987,29 +2073,28 @@
           <p>Interactive SQLite historical snapshots showing asset growth, debt amortization, and net worth progress</p>
         </div>
         <div class="chart-controls">
-          <!-- Account selector -->
-          <select id="chart-account-select" onchange="setChartAccount(this.value)"
-            style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-color,#d1d5db);background:var(--card-bg,transparent);color:inherit;font:inherit;font-size:13px;">
-            <option value="">All Accounts (Combined)</option>
-          </select>
-          <!-- View Modes -->
-          <div class="btn-group" id="chart-mode-group">
-            <button class="active" onclick="setChartMode('net_worth')">Net Worth</button>
-            <button onclick="setChartMode('assets_vs_liab')">Assets vs Liabilities</button>
-            <button onclick="setChartMode('asset_breakdown')">Liquid vs Invested</button>
-          </div>
-          <!-- Timeframes -->
-          <div class="btn-group" id="chart-timeframe-group">
+          <div class="chart-tf" id="chart-timeframe-group">
             <button onclick="setTimeframe('1m')">1M</button>
             <button onclick="setTimeframe('3m')">3M</button>
             <button onclick="setTimeframe('6m')">6M</button>
             <button onclick="setTimeframe('1y')">1Y</button>
             <button class="active" onclick="setTimeframe('all')">ALL</button>
           </div>
+          <select id="chart-account-select" onchange="setChartAccount(this.value)"
+            style="width:220px;max-width:100%;text-overflow:ellipsis;padding:6px 10px;border-radius:8px;border:1px solid var(--border-color,#d1d5db);background:var(--card-bg,transparent);color:inherit;font:inherit;font-size:13px;">
+            <option value="">All Accounts</option>
+          </select>
         </div>
       </div>
       <div class="chart-wrapper">
         <canvas id="growthChart"></canvas>
+      </div>
+      <div class="chart-filters" id="chart-group-filters">
+        <button class="active" data-group="" style="--gc:#3b82f6" onclick="selectNetWorth()"><span class="mark"></span>Net Worth</button>
+        <button data-group="cash" style="--gc:#06b6d4" onclick="toggleChartGroup('cash')"><span class="mark"></span>Cash & Liquid Savings</button>
+        <button data-group="credit" style="--gc:#ef4444" onclick="toggleChartGroup('credit')"><span class="mark"></span>Credit Cards & Revolving Credit</button>
+        <button data-group="investment" style="--gc:#a855f7" onclick="toggleChartGroup('investment')"><span class="mark"></span>Investments & Retirement Portfolio</button>
+        <button data-group="property_mortgage" style="--gc:#f59e0b" onclick="toggleChartGroup('property_mortgage')"><span class="mark"></span>Real Estate & Mortgages</button>
       </div>
     </div>
 
@@ -3589,26 +3674,65 @@
     function populateChartAccountSelect() {
       const sel = document.getElementById('chart-account-select');
       if (!sel) return;
-      sel.innerHTML = '<option value="">All Accounts (Combined)</option>' +
+      sel.innerHTML = '<option value="">All Accounts</option>' +
         allAccounts.map(a => {
-          const name = `${a.institution ? a.institution + ' - ' : ''}${a.name}`
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;');
-          return `<option value="${a.id}">${name}</option>`;
+          const full = `${a.institution ? a.institution + ' - ' : ''}${a.name}`;
+          const short = full.length > 50 ? full.slice(0, 49).trimEnd() + '…' : full;
+          const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+          return `<option value="${a.id}" title="${esc(full)}">${esc(short)}</option>`;
         }).join('');
       if (allAccounts.some(a => a.id === currentChartAccount)) sel.value = currentChartAccount;
       else currentChartAccount = '';
     }
 
+    const CHART_GROUPS = {
+      cash: { label: 'Cash & Liquid Savings', color: '#06b6d4' },
+      credit: { label: 'Credit Cards & Revolving Credit', color: '#ef4444' },
+      investment: { label: 'Investments & Retirement Portfolio', color: '#a855f7' },
+      property_mortgage: { label: 'Real Estate & Mortgages', color: '#f59e0b' }
+    };
+    let selectedChartGroups = [];
+
+    function syncGroupButtons() {
+      document.querySelectorAll('#chart-group-filters button').forEach(b => {
+        const g = b.dataset.group;
+        b.classList.toggle('active', g
+          ? selectedChartGroups.includes(g)
+          : (!selectedChartGroups.length && !currentChartAccount));
+      });
+    }
+
     function setChartAccount(id) {
       currentChartAccount = id;
-      document.getElementById('chart-mode-group').style.display = id ? 'none' : '';
+      if (id) selectedChartGroups = [];
+      syncGroupButtons();
+      loadHistoryChart(currentTimeframe);
+    }
+
+    function selectNetWorth() {
+      selectedChartGroups = [];
+      currentChartAccount = '';
+      document.getElementById('chart-account-select').value = '';
+      syncGroupButtons();
+      loadHistoryChart(currentTimeframe);
+    }
+
+    function toggleChartGroup(key) {
+      const i = selectedChartGroups.indexOf(key);
+      if (i >= 0) selectedChartGroups.splice(i, 1); else selectedChartGroups.push(key);
+      if (selectedChartGroups.length) {
+        currentChartAccount = '';
+        document.getElementById('chart-account-select').value = '';
+      }
+      syncGroupButtons();
       loadHistoryChart(currentTimeframe);
     }
 
     async function loadHistoryChart(timeframe = 'all') {
       try {
         const acctParam = currentChartAccount ? `&account_id=${encodeURIComponent(currentChartAccount)}` : '';
-        const res = await fetch(`/api/finance/history?timeframe=${timeframe}${acctParam}`);
+        const grpParam = selectedChartGroups.length ? `&groups=${selectedChartGroups.join(',')}` : '';
+        const res = await fetch(`/api/finance/history?timeframe=${timeframe}${acctParam}${grpParam}`);
         const json = await res.json();
         if (json.status !== 'success') return;
         historyRawData = json.data;
@@ -3616,13 +3740,6 @@
       } catch (e) {
         console.error('Error fetching historical growth data:', e);
       }
-    }
-
-    function setChartMode(mode) {
-      currentChartMode = mode;
-      document.querySelectorAll('#chart-mode-group button').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
-      renderGrowthChart();
     }
 
     function setTimeframe(tf) {
@@ -3655,7 +3772,20 @@
 
       let datasets = [];
 
-      if (currentChartMode === 'net_worth' || currentChartAccount) {
+      if (selectedChartGroups.length && historyRawData.series) {
+        datasets = selectedChartGroups.filter(k => historyRawData.series[k]).map(k => ({
+          label: CHART_GROUPS[k].label + ' ($)',
+          data: historyRawData.series[k],
+          borderColor: CHART_GROUPS[k].color,
+          backgroundColor: CHART_GROUPS[k].color + '1a',
+          fill: false,
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          pointBackgroundColor: CHART_GROUPS[k].color
+        }));
+      } else if (currentChartMode === 'net_worth' || currentChartAccount) {
         // Net Worth Area (or single-account balance)
         const gradient = ctx.createLinearGradient(0, 0, 0, 360);
         gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
@@ -3741,15 +3871,7 @@
             intersect: false
           },
           plugins: {
-            legend: {
-              labels: {
-                color: theme.textColor,
-                font: { family: 'Inter', weight: 600, size: 12 },
-                boxWidth: 14,
-                boxHeight: 14,
-                usePointStyle: true
-              }
-            },
+            legend: { display: false },
             tooltip: {
               backgroundColor: theme.tooltipBg,
               titleColor: theme.textColor,
