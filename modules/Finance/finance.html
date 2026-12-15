@@ -1983,10 +1983,15 @@
     <div class="chart-section">
       <div class="chart-header">
         <div class="chart-titles">
-          <h2>Portfolio & Net Worth Trajectory</h2>
+          <h2>Portfolio History</h2>
           <p>Interactive SQLite historical snapshots showing asset growth, debt amortization, and net worth progress</p>
         </div>
         <div class="chart-controls">
+          <!-- Account selector -->
+          <select id="chart-account-select" onchange="setChartAccount(this.value)"
+            style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-color,#d1d5db);background:var(--card-bg,transparent);color:inherit;font:inherit;font-size:13px;">
+            <option value="">All Accounts (Combined)</option>
+          </select>
           <!-- View Modes -->
           <div class="btn-group" id="chart-mode-group">
             <button class="active" onclick="setChartMode('net_worth')">Net Worth</button>
@@ -2780,6 +2785,7 @@
           allAccounts = acctJson.accounts;
           document.getElementById('accounts-count').innerText = allAccounts.length;
           renderAccountsGrid();
+          populateChartAccountSelect();
           initRetirementCalculator(allAccounts);
         }
       } catch (err) {
@@ -3578,9 +3584,31 @@
     // -------------------------------------------------------------------------
     // CHART.JS INTERACTIVE VISUALIZATION
     // -------------------------------------------------------------------------
+    let currentChartAccount = '';
+
+    function populateChartAccountSelect() {
+      const sel = document.getElementById('chart-account-select');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">All Accounts (Combined)</option>' +
+        allAccounts.map(a => {
+          const name = `${a.institution ? a.institution + ' - ' : ''}${a.name}`
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;');
+          return `<option value="${a.id}">${name}</option>`;
+        }).join('');
+      if (allAccounts.some(a => a.id === currentChartAccount)) sel.value = currentChartAccount;
+      else currentChartAccount = '';
+    }
+
+    function setChartAccount(id) {
+      currentChartAccount = id;
+      document.getElementById('chart-mode-group').style.display = id ? 'none' : '';
+      loadHistoryChart(currentTimeframe);
+    }
+
     async function loadHistoryChart(timeframe = 'all') {
       try {
-        const res = await fetch(`/api/finance/history?timeframe=${timeframe}`);
+        const acctParam = currentChartAccount ? `&account_id=${encodeURIComponent(currentChartAccount)}` : '';
+        const res = await fetch(`/api/finance/history?timeframe=${timeframe}${acctParam}`);
         const json = await res.json();
         if (json.status !== 'success') return;
         historyRawData = json.data;
@@ -3627,14 +3655,14 @@
 
       let datasets = [];
 
-      if (currentChartMode === 'net_worth') {
-        // Net Worth Area
+      if (currentChartMode === 'net_worth' || currentChartAccount) {
+        // Net Worth Area (or single-account balance)
         const gradient = ctx.createLinearGradient(0, 0, 0, 360);
         gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
         gradient.addColorStop(1, 'rgba(59, 130, 246, 0.01)');
 
         datasets = [{
-          label: 'Estimated Net Worth ($)',
+          label: currentChartAccount ? 'Account Balance ($)' : 'Estimated Net Worth ($)',
           data: historyRawData.net_worth,
           borderColor: '#3b82f6',
           backgroundColor: gradient,

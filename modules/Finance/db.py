@@ -560,10 +560,12 @@ def record_snapshot(note="", net_worth_change=None):
         return snapshot_id
 
 
-def get_historical_snapshots(timeframe="all"):
+def get_historical_snapshots(timeframe="all", account_id=None):
     """
     Returns time series snapshots formatted for Chart.js.
     Supports timeframes: '1m', '3m', '6m', '1y', 'all'.
+    If account_id is given, returns that account's balance history in the
+    'net_worth' series (other series are zero-filled).
     """
     now = datetime.now(APP_TIMEZONE)
     cutoff = None
@@ -580,7 +582,14 @@ def get_historical_snapshots(timeframe="all"):
 
     with get_connection() as conn:
         cursor = conn.cursor()
-        if cutoff:
+        if account_id:
+            query = "SELECT balance, timestamp FROM account_snapshots WHERE account_id = ?"
+            params = [account_id]
+            if cutoff:
+                query += " AND timestamp >= ?"
+                params.append(cutoff)
+            cursor.execute(query + " ORDER BY timestamp ASC;", params)
+        elif cutoff:
             cursor.execute("""
                 SELECT * FROM snapshots
                 WHERE timestamp >= ?
@@ -592,6 +601,13 @@ def get_historical_snapshots(timeframe="all"):
                 ORDER BY timestamp ASC;
             """)
         rows = [dict(r) for r in cursor.fetchall()]
+
+    if account_id:
+        rows = [{
+            "timestamp": r["timestamp"], "net_worth": r["balance"], "total_assets": 0,
+            "total_liabilities": 0, "liquid_cash": 0, "investments": 0,
+            "mortgage_debt": 0, "credit_debt": 0,
+        } for r in rows]
 
     # Check if all snapshots share the same calendar day
     dates_set = set()

@@ -79,8 +79,9 @@ def api_accounts():
 def api_history():
     """Returns time-series snapshot data for the growth chart."""
     timeframe = request.args.get("timeframe", "all")
+    account_id = request.args.get("account_id") or None
     try:
-        history_data = get_historical_snapshots(timeframe=timeframe)
+        history_data = get_historical_snapshots(timeframe=timeframe, account_id=account_id)
         return jsonify({"status": "success", "data": history_data})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
