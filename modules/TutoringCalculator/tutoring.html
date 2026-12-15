@@ -903,7 +903,7 @@
           const yfBtn = document.getElementById('btn-year-folder');
           if (yfBtn) {
             yfBtn.href = data.year_folder_url;
-            yfBtn.textContent = `${data.current_year || 'Year'} Folder`;
+            yfBtn.textContent = `${data.current_year || ""} Year Folder`.trim();
           }
         }
 
