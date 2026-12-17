@@ -849,6 +849,8 @@
       padding: 0;
     }
 
+    .acct-change-pill.kpi-chg { font-size: 0.78rem; margin-left: 0 !important; }
+
     .acct-change-pill.positive {
       color: #10b981;
     }
@@ -1972,6 +1974,7 @@
         <div class="metric-value positive" id="kpi-liquid-cash">--</div>
         <div class="metric-sub">
           <span id="kpi-liquid-sub">Checking & High-Yield Savings</span>
+          <span id="kpi-liquid-chg" class="acct-change-pill kpi-chg" style="display:none; margin-left: 8px;" title="Change since last sync"></span>
         </div>
       </div>
 
@@ -1984,6 +1987,7 @@
         <div class="metric-value" id="kpi-credit-debt">$0.00</div>
         <div class="metric-sub">
           <span id="kpi-credit-sub">0.0% util • Total Limit: $0.00</span>
+          <span id="kpi-credit-chg" class="acct-change-pill kpi-chg" style="display:none; margin-left: 8px;" title="Change since last sync"></span>
         </div>
         <div class="progress-bar-wrap" title="Credit Utilization">
           <div id="credit-util-bar" class="progress-bar-fill" style="width: 1%; background: #10b981;"></div>
@@ -2026,6 +2030,7 @@
         <div class="metric-value neutral" id="kpi-investments">--</div>
         <div class="metric-sub">
           <span id="kpi-vested-sub">Retirement & Brokerage</span>
+          <span id="kpi-invest-chg" class="acct-change-pill kpi-chg" style="display:none; margin-left: 8px;" title="Change since last sync"></span>
         </div>
       </div>
 
@@ -2038,6 +2043,7 @@
         <div class="metric-value positive" id="kpi-property-val">--</div>
         <div class="metric-sub">
           <span id="kpi-home-equity-sub">Primary Residence / Real Estate</span>
+          <span id="kpi-property-chg" class="acct-change-pill kpi-chg" style="display:none; margin-left: 8px;" title="Change since last sync"></span>
         </div>
       </div>
 
@@ -2050,6 +2056,7 @@
         <div class="metric-value negative" id="kpi-loans-debt">--</div>
         <div class="metric-sub">
           <span id="kpi-loans-sub">Mortgages & Term Debt</span>
+          <span id="kpi-loans-chg" class="acct-change-pill kpi-chg" style="display:none; margin-left: 8px;" title="Change since last sync"></span>
         </div>
       </div>
     </div>
@@ -2804,6 +2811,28 @@
         document.getElementById('kpi-hero-total-assets').innerText = formatCurrency(data.total_assets);
         document.getElementById('kpi-hero-total-liab').innerText = formatCurrency(data.total_liabilities);
         document.getElementById('kpi-hero-home-equity').innerText = formatCurrency(data.home_equity);
+
+        // Change since last sync per card (debts: an increase is bad)
+        const sumChange = (list, liability) => (list || []).reduce((t, a) => {
+          const chg = parseFloat(a.balance_change) || 0;
+          if (!liability) return t + chg;
+          const bal = parseFloat(a.balance) || 0;
+          return t + (Math.abs(bal) - Math.abs(bal - chg));
+        }, 0);
+        const setKpiChange = (id, chg, liability) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const good = liability ? -chg : chg;
+          el.className = `acct-change-pill kpi-chg ${Math.abs(chg) < 0.005 ? 'neutral' : (good > 0 ? 'positive' : 'negative')}`;
+          el.innerText = formatCurrency(chg, true);
+          el.style.display = 'inline-flex';
+        };
+        const cats = data.categories || {};
+        setKpiChange('kpi-liquid-chg', sumChange(cats.cash), false);
+        setKpiChange('kpi-credit-chg', sumChange(cats.credit, true), true);
+        setKpiChange('kpi-invest-chg', sumChange(cats.investments), false);
+        setKpiChange('kpi-property-chg', sumChange(cats.property), false);
+        setKpiChange('kpi-loans-chg', sumChange(cats.mortgage, true), true);
 
         // Populate Secondary Metric Cards
         document.getElementById('kpi-liquid-cash').innerText = formatCurrency(data.liquid_cash);
