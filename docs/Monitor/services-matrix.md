@@ -17,7 +17,7 @@ Configuration file: [modules/Monitor/config.py](../../modules/Monitor/config.py)
 | **`n8n`** | n8n Automation | Docker | `5678` | HTTP `/healthz` | `https://n8n.stepheng753.com` | Workflow automation and webhooks |
 | **`postgres`** | PostgreSQL 16 DB | Docker | `5432` | TCP Socket | `localhost:5432` | Primary database instance |
 | **`aiu`** | AIU Platform | PM2 (Node.js) | `3000` | HTTP `http://127.0.0.1:3000` | `https://AIU.stepheng753.com` | Voice and chat platform backend |
-| **`backend`** | BackendServer | Gunicorn / Systemd | Unix socket `/tmp/dev_stepheng753_com_api.sock` | HTTP `/test` over socket | `https://dev.stepheng753.com` | Tutoring billing and monitoring backend |
+| **`backend`** | BackendServer | Gunicorn / Systemd | Unix socket `/tmp/dev_stepheng753_com_api.sock` | HTTP `/health` over socket | `https://dev.stepheng753.com` | Tutoring billing and monitoring backend |
 | **`fablefest`** | FableFest API | Systemd (FastAPI) | `8000` | HTTP `/` | `https://fablefest.stepheng753.com` | FableFest backend |
 | **`snfclinic`** | SNF Clinic | Systemd (FastAPI) | `8010` | HTTP `/api/health` | `https://snfclinic.stepheng753.com` | SNF Clinic backend |
 | **`lms`** | Crossroads LMS | Nginx (static) | `443` (SNI) | HTTPS via local nginx | `https://lms.crossroadstutoring.com` | Static LMS site |

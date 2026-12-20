@@ -43,9 +43,10 @@ def auth():
     return check_auth()
 
 
-@app.route("/test")
-def test():
-    return {"status": "success", "message": "Hello, World!"}
+@app.route("/health")
+def health():
+    """Public liveness check (no auth, no data)."""
+    return {"status": "ok"}
 
 
 @app.route("/privacy", methods=["GET"])

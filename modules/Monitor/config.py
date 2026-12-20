@@ -86,7 +86,7 @@ SERVICES_MATRIX = [
         "port": 5000,
         "check_type": "unix",
         "socket_path": "/tmp/dev_stepheng753_com_api.sock",
-        "check_path": "/test",
+        "check_path": "/health",
         "public_url": "https://dev.stepheng753.com",
         "description": "Tutoring billing API, Google Sheets sync, & Twilio dispatcher"
     },

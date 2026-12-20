@@ -69,11 +69,12 @@ OPENAPI_SPEC = {
         {"basicAuth": []}
     ],
     "paths": {
-        "/test": {
+        "/health": {
             "get": {
-                "tags": ["Tutoring Calculator"],
+                "tags": ["Monitoring"],
                 "summary": "Health Check / Ping",
-                "description": "Simple test endpoint to verify server status.",
+                "description": "Public liveness check. No authentication required. Returns {\"status\": \"ok\"}.",
+                "security": [],
                 "responses": {
                     "200": {
                         "description": "Server is up and running."

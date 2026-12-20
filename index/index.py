@@ -54,6 +54,10 @@ def check_auth():
     if request.path.rstrip('/') in ['/privacy', '/TutoringCalculator/privacy']:
         return None
 
+    # Public liveness check for uptime monitors
+    if request.path.rstrip('/') == '/health':
+        return None
+
     auth_header = request.headers.get('Authorization')
     if not auth_header or not auth_header.startswith('Basic '):
         return make_response('Could not verify!', 401, {'WWW-Authenticate': 'Basic realm="Login Required"'})
