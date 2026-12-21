@@ -3736,8 +3736,8 @@
     }
 
     function toggleChartGroup(key) {
-      const i = selectedChartGroups.indexOf(key);
-      if (i >= 0) selectedChartGroups.splice(i, 1); else selectedChartGroups.push(key);
+      // One view at a time; clicking the active one returns to Net Worth
+      selectedChartGroups = selectedChartGroups.includes(key) ? [] : [key];
       if (selectedChartGroups.length) {
         currentChartAccount = '';
         document.getElementById('chart-account-select').value = '';

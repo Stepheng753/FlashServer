@@ -13,7 +13,7 @@ Accessible at `http://localhost:5000/finance`.
 * **Interactive Growth & Amortization Visualizations**: Chart.js dynamic area and multi-line charts supporting timeframes (`1M`, `3M`, `6M`, `1Y`, `ALL`) and visualization modes:
   * **Portfolio History**: Net worth over time by default.
   * **By account**: the dropdown beside the title charts a single account's balance history.
-  * **Group comparison**: toggle Cash & Liquid Savings, Credit Cards & Revolving Credit, Investments & Retirement Portfolio and Real Estate & Mortgages under the chart to overlay several group lines on one graph.
+  * **Group comparison**: pick Cash & Liquid Savings, Credit Cards & Revolving Credit, Investments & Retirement Portfolio and Real Estate & Mortgages under the chart to switch the graph to that one group.
 * **Granular Account Categories**:
   * **Liquid Cash & HYSA**: Checking, high-yield savings, and operating cash.
   * **Credit Cards**: Revolving balances, credit utilization progress bar, and credit limits.
