@@ -256,14 +256,14 @@ class TestRunCalc(TutoringRouteTestCase):
 
     def test_already_approved_sheet_short_circuits(self):
         copy = {"status": "already_approved", "already_approved": True, "sheet_id": "A1", "sheet_url": "u", "title": "t", "year_folder_id": "Y1"}
-        resp, _, hours_m, email_m = self.run_with(copy=copy)
+        resp, _, _, email_m = self.run_with(copy=copy)
         data = resp.get_json()
         self.assertEqual((resp.status_code, data["status"], data["email_status"]), (200, "skipped", "skipped"))
-        hours_m.assert_not_called()
         email_m.assert_not_called()
 
     def test_failure_returns_500(self):
-        with patch(f"{R}.copy_template_sheet", side_effect=RuntimeError("drive quota")):
+        _, names_p, hours_p, prev_p, _, _ = self.patches()
+        with names_p, hours_p, prev_p, patch(f"{R}.copy_template_sheet", side_effect=RuntimeError("drive quota")):
             resp = self.client.post("/api/tutoring/run-calc")
         self.assertEqual(resp.status_code, 500)
         self.assertEqual(resp.get_json(), {"status": "error", "message": "drive quota"})

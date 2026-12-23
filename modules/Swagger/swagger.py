@@ -283,7 +283,7 @@ OPENAPI_SPEC = {
             "post": {
                 "tags": ["Tutoring Calculator"],
                 "summary": "Run Weekly Pay Calculation (Full Orchestration)",
-                "description": "Executes full weekly pay run (scheduled Mondays at 4:00 AM PST, or callable via /run-calc or /tutoring/run-calc): copies master template into year folder named 'MM.DD.YY - MM.DD.YY CALCULATED', extracts Google Calendar hours, retrieves prior unpaid balances, populates spreadsheet, and sends email summary (unless send_email=false).",
+                "description": "Executes full weekly pay run (scheduled Mondays at 4:00 AM PST, or callable via /run-calc or /tutoring/run-calc): extracts Google Calendar hours and prior unpaid balances; if nobody owes anything it returns status 'no_balance' without creating a sheet or emailing. Otherwise it copies the master template into the year folder named 'MM.DD.YY - MM.DD.YY CALCULATED', populates spreadsheet, and sends email summary (unless send_email=false).",
                 "parameters": [
                     {
                         "name": "start_date",

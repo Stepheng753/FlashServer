@@ -1076,6 +1076,9 @@
 
           openModal('modal-calc');
           loadStatus();
+        } else if (res.ok && data.status === 'no_balance') {
+          alert(data.message || 'No balance. No sheet generated.');
+          loadStatus();
         } else if (res.ok && data.already_approved) {
           alert(`Calculation Skipped: ${data.message || 'An approved sheet already exists for this week.'}`);
           loadStatus();

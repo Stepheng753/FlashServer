@@ -109,8 +109,8 @@ Crossroads Tutoring operates on a weekly billing cycle running from Monday to Su
 * **Parameters**: `start_date`, `end_date` (optional, auto-calculated if omitted).
 * **Behavior**:
   1. Automatically runs steps 2.1 through 2.5 in a single unified atomic workflow.
-  2. Copies template into year folder titled `MM.DD.YY - MM.DD.YY CALCULATED`.
-  3. Scrapes Google Calendar and updates spreadsheet cells.
+  2. Reads calendar hours and last week's unpaid balances. If both are zero for every student, returns `status: "no_balance"`: no sheet is created and no email is sent.
+  3. Copies template into year folder titled `MM.DD.YY - MM.DD.YY CALCULATED` and updates spreadsheet cells.
   4. Sends email notification.
   5. Returns JSON response containing `sheet_id`, `sheet_url`, `sheet_title`, `total_balance`, and student list.
   6. Used by both the **`[⚡ Run Weekly Pay Calculation]`** web dashboard button and Monday morning automated crontab.

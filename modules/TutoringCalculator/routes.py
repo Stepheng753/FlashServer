@@ -195,11 +195,11 @@ def run_calc_orchestration():
     """
     Executes the end-to-end Monday pay calculation run:
     1. Computes billing dates.
-    2. Copies template sheet into Year folder named 'MM.DD.YY - MM.DD.YY CALCULATED'.
-    3. Calculates Google Calendar hours.
-    4. Retrieves previous week unpaid balances.
-    5. Updates spreadsheet with hours and remaining balances.
-    6. Sends email notification with summary metrics.
+    2. Calculates Google Calendar hours and retrieves previous week unpaid balances.
+       If nobody owes anything, stops here with status "no_balance" (no sheet, no email).
+    3. Copies template sheet into Year folder named 'MM.DD.YY - MM.DD.YY CALCULATED'.
+    4. Updates spreadsheet with hours and remaining balances.
+    5. Sends email notification with summary metrics.
     """
     creds, err_resp, err_code = require_google_creds()
     if err_resp:
@@ -222,7 +222,32 @@ def run_calc_orchestration():
         end_date = end_date or calc_dates['end_date']
 
     try:
-        # 1. Copy Template
+        # 1. Work out hours and unpaid balances first (student names come from the master template)
+        from .apis.drive_sheets_api import get_student_names_from_sheet
+        students = get_student_names_from_sheet(creds)
+        hours_by_student = calculate_tutoring_hours(creds, start_date, end_date, sheet_student_names=students)
+        prev_balances = fetch_previous_balances(creds, start_date, end_date)
+
+        # Nothing owed by anyone: don't create a sheet or send email.
+        # (If no names could be read we can't tell, so carry on and generate.)
+        def amount_for(amounts, full_name):
+            return amounts.get(full_name, amounts.get(full_name.split()[0].capitalize(), 0)) or 0
+
+        if students and not any(
+            amount_for(hours_by_student, n) > 0 or amount_for(prev_balances, n) > 0 for n in students
+        ):
+            return jsonify({
+                "status": "no_balance",
+                "message": f"No balance for {start_date} - {end_date}. No sheet generated.",
+                "start_date": start_date,
+                "end_date": end_date,
+                "total_balance": "$0.00",
+                "send_email": send_email,
+                "email_status": "skipped",
+                "email_error": None
+            }), 200
+
+        # 2. Copy Template
         copy_res = copy_template_sheet(creds, start_date, end_date)
         if copy_res.get("status") == "already_approved" or copy_res.get("already_approved"):
             year_folder_id = copy_res.get('year_folder_id')
@@ -249,18 +274,10 @@ def run_calc_orchestration():
         sheet_url = copy_res['sheet_url']
         year_folder_id = copy_res.get('year_folder_id')
 
-        # 2. Extract actual student names from the copied sheet & scrape matching calendar hours
-        from .apis.drive_sheets_api import get_student_names_from_sheet
-        sheet_students = get_student_names_from_sheet(creds, sheet_id)
-        hours_by_student = calculate_tutoring_hours(creds, start_date, end_date, sheet_student_names=sheet_students)
-
-        # 3. Retrieve Previous Unpaid Balances
-        prev_balances = fetch_previous_balances(creds, start_date, end_date)
-
-        # 4. Update Sheet with Hours and Balances
+        # 3. Update Sheet with Hours and Balances
         update_res = update_sheet_hours_and_balances(creds, sheet_id, hours_by_student, prev_balances)
 
-        # 5. Send Notification Email (if enabled)
+        # 4. Send Notification Email (if enabled)
         if send_email:
             if not year_folder_id:
                 sheet_meta = get_sheet_details(creds, sheet_id)

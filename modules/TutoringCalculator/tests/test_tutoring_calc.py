@@ -281,6 +281,27 @@ class TestTutoringCalculator(unittest.TestCase):
             self.assertEqual(data['email_status'], 'skipped')
             mock_email.assert_not_called()
 
+    def test_run_calc_orchestration_zero_balance_generates_no_sheet(self):
+        """With no hours and no unpaid balances, no sheet is copied and no email is sent."""
+        from flask import Flask
+        from modules.TutoringCalculator.routes import run_calc_orchestration
+
+        app = Flask(__name__)
+
+        with app.test_request_context('/tutoring/run-calc', method='POST'), \
+             patch('modules.TutoringCalculator.routes.require_google_creds', return_value=(MagicMock(), None, None)), \
+             patch('modules.TutoringCalculator.apis.drive_sheets_api.get_student_names_from_sheet', return_value=['Elijah Smith']), \
+             patch('modules.TutoringCalculator.routes.calculate_tutoring_hours', return_value={}), \
+             patch('modules.TutoringCalculator.routes.fetch_previous_balances', return_value={}), \
+             patch('modules.TutoringCalculator.routes.copy_template_sheet') as mock_copy, \
+             patch('modules.TutoringCalculator.routes.send_calculation_email') as mock_email:
+
+            resp, code = run_calc_orchestration()
+            self.assertEqual(code, 200)
+            self.assertEqual(resp.get_json()['status'], 'no_balance')
+            mock_copy.assert_not_called()
+            mock_email.assert_not_called()
+
     def test_copy_template_sheet_skips_if_approved_exists(self):
         """Verifies copy_template_sheet returns already_approved and does not copy template if approved sheet exists."""
         from modules.TutoringCalculator.apis.drive_sheets_api import copy_template_sheet
@@ -324,7 +345,10 @@ class TestTutoringCalculator(unittest.TestCase):
                  'title': '09.14.26 - 09.20.26',
                  'year_folder_id': 'y1'
              }), \
-             patch('modules.TutoringCalculator.routes.calculate_tutoring_hours') as mock_calc, \
+             patch('modules.TutoringCalculator.apis.drive_sheets_api.get_student_names_from_sheet', return_value=['Elijah']), \
+             patch('modules.TutoringCalculator.routes.calculate_tutoring_hours', return_value={'Elijah': 2.0}), \
+             patch('modules.TutoringCalculator.routes.fetch_previous_balances', return_value={}), \
+             patch('modules.TutoringCalculator.routes.update_sheet_hours_and_balances') as mock_update, \
              patch('modules.TutoringCalculator.routes.send_calculation_email') as mock_email:
 
             resp, code = run_calc_orchestration()
@@ -333,7 +357,7 @@ class TestTutoringCalculator(unittest.TestCase):
             self.assertEqual(data['status'], 'skipped')
             self.assertTrue(data['already_approved'])
             self.assertEqual(data['sheet_id'], 'appr_1')
-            mock_calc.assert_not_called()
+            mock_update.assert_not_called()
             mock_email.assert_not_called()
 
 
