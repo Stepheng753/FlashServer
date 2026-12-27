@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Client, Preset } from './types';
 import { scheduleText, totals } from './util';
 
@@ -26,7 +26,7 @@ export function filterPresets(presets: Preset[], client: string, type: string, s
 }
 
 const Sep = () => <span className="sep">&middot;</span>;
-const joined = (parts: React.ReactNode[]) => parts.map((part, i) => <span key={i}>{i > 0 && <Sep />}{part}</span>);
+const joined = (parts: ReactNode[]) => parts.map((part, i) => <span key={i}>{i > 0 && <Sep />}{part}</span>);
 
 export function PresetsTab({ presets, clients, onNew, onUse, onEdit, onDelete, onRunRecurring }: Props) {
   const [client, setClient] = useState('');

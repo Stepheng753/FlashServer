@@ -282,8 +282,6 @@ h6 {
   background: #4f89be !important;
   border-color: #4f89be !important;
   color: #ffffff !important;
-  box-shadow: 0 3px 8px rgba(91, 149, 203, 0.25) !important;
-  transform: translateY(-1px);
 }
 
 .nav-btn.active,

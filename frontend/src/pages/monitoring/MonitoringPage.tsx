@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import '../../styles/shared.css';
 import './monitoring.css';
 import { TopNav } from '../../components/TopNav';
@@ -41,7 +41,7 @@ function Meta({ label, value, small }: { label: string; value: string; small?: b
   );
 }
 
-function Gauge({ label, value, percent, fill, children }: { label: string; value: string; percent: number; fill: string; children: React.ReactNode }) {
+function Gauge({ label, value, percent, fill, children }: { label: string; value: string; percent: number; fill: string; children: ReactNode }) {
   return (
     <div className="telemetry-card">
       <div>
