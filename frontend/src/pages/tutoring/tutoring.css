@@ -155,9 +155,9 @@ body {
 }
 .dark .drive-btn,
 [data-theme="dark"] .drive-btn {
-  background: #262626;
+  background: #2c2c2c;
   color: #ffffff;
-  border-color: #404040;
+  border-color: #484848;
 }
 .dark .drive-btn:hover,
 [data-theme="dark"] .drive-btn:hover {

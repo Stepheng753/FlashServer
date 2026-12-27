@@ -1,7 +1,7 @@
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
 .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
 .login-card { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--card-shadow); }
-.login-card img { width: 56px; height: 56px; align-self: center; }
+.login-card img { width: 180px; max-width: 100%; height: auto; align-self: center; border-radius: 12px; }
 .login-card h1 { margin: 0 0 8px; font-size: 1.3rem; text-align: center; }
 .login-card label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
 .login-card input { padding: 9px 11px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); font: inherit; }

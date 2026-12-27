@@ -40,7 +40,7 @@ export default function LoginPage() {
   return (
     <main className="login-wrap">
       <form className="login-card" onSubmit={(e) => void submit(e)}>
-        <img src="/static/flash.png" alt="Flash Logo" />
+        <img src="/static/flash.gif" alt="Flash Server" />
         <h1>Flash Server</h1>
         <label htmlFor="username">Username</label>
         <input id="username" autoComplete="username" autoFocus required value={username} onChange={(e) => setUsername(e.target.value)} />

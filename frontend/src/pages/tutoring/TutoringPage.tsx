@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
@@ -149,27 +150,25 @@ export default function TutoringPage() {
       <div className="container">
         <TopNav active="tutoring" home="/tutoring" title="Crossroads Tutoring" subtitle="Automated Billing & Communications Console" />
 
-        <div className="header-card">
-          <div className="header-left">
-            <div className="pulse-icon-box">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <div className="header-headings">
-              <div className="title-row">
-                <h1>Billing Cycle & Operations</h1>
-                <span className={`status-badge ${connected ? 'badge-nominal' : 'badge-critical'}`}>
-                  {connected ? 'Google Cloud Connected' : 'Google Auth Required'}
-                </span>
-                <span className="status-badge badge-normal">{period}</span>
-              </div>
-              <p className="header-description">
-                Weekly pay calculation automation, Google Calendar scraping, previous balance tracking, and Twilio SMS payment notifications.
-              </p>
-            </div>
-          </div>
+        <PageHeader
+          accent="var(--primary-blue)"
+          title="Billing Cycle &amp; Operations"
+          badges={
+            <>
+              <span className={`status-badge ${connected ? 'badge-nominal' : 'badge-critical'}`}>
+                                {connected ? 'Google Cloud Connected' : 'Google Auth Required'}
+                              </span>
+              <span className="status-badge badge-normal">{period}</span>
+            </>
+          }
+          description={<><span>Weekly pay calculation automation, Google Calendar scraping, balance tracking,</span><span>and Twilio SMS payment notifications.</span></>}
+          icon={
+            <>
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+            </>
+          }
+        >
           <div className="drive-workspace-panel">
             <div className="drive-panel-title">GOOGLE DRIVE WORKSPACE</div>
             <div className="drive-panel-buttons">
@@ -181,7 +180,7 @@ export default function TutoringPage() {
               </a>
             </div>
           </div>
-        </div>
+        </PageHeader>
 
         <div className="section-header">
           <div className="section-title">BILLING CYCLE & SPREADSHEET STATUS</div>

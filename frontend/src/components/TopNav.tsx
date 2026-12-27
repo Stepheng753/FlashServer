@@ -21,12 +21,16 @@ export function NavButtons({ active }: { active: NavPage }) {
           {link.label}
         </a>
       ))}
-      <button className="nav-btn" style={{ cursor: 'pointer' }} title="Sign out" onClick={() => void logout()}>
-        Log out
-      </button>
-      <button id="theme-toggle" className="nav-btn" style={{ cursor: 'pointer' }} aria-label="Toggle Theme" title="Toggle Theme" onClick={toggle}>
-        <img src="/static/day-and-night.svg" alt="Theme" className="theme-icon" />
-      </button>
+      <div className="nav-utilities">
+        <button id="theme-toggle" className="nav-icon-btn" aria-label="Toggle Theme" title="Toggle Theme" onClick={toggle}>
+          <img src="/static/day-and-night.svg" alt="" />
+        </button>
+        <button className="nav-icon-btn" aria-label="Log out" title="Log out" onClick={() => void logout()}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }

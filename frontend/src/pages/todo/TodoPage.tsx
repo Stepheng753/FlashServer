@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
@@ -355,22 +356,21 @@ export default function TodoPage() {
       <div className="container">
         <TopNav active="todo" home="/todo" title="To-Do Console" subtitle="Flash Server Task Management & Archival" />
 
-        <div className="header-card">
-          <div className="header-left">
-            <div className="pulse-icon-box">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
-            <div className="header-headings">
-              <h1>
-                To-Do Board <span className="badge-info">{badge}</span>
-              </h1>
-              <div className="header-subtext">
-                <span>Organized across categories in a responsive grid.</span>
-              </div>
-            </div>
-          </div>
+        <PageHeader
+          accent="#8b5cf6"
+          title="To-Do Board"
+          badges={
+            <>
+              <span className="badge-info">{badge}</span>
+            </>
+          }
+          description={<><span>Organized across categories in a responsive grid.</span><span>Drag to reorder, double-click to edit, right-click to tag.</span></>}
+          icon={
+            <>
+              <path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </>
+          }
+        >
           <div className="header-actions">
             <IconButton variant="btn-secondary" tip={viewLabel} label={viewLabel} onClick={() => setView(view === 'active' ? 'archived' : 'active')}>
               {view === 'active' ? (
@@ -398,7 +398,7 @@ export default function TodoPage() {
               <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
             </IconButton>
           </div>
-        </div>
+        </PageHeader>
 
         <div className={`archive-banner${view === 'archived' ? ' active' : ''}`}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

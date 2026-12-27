@@ -85,8 +85,16 @@ export default function App() {
   const Page = pages[match.page];
   return (
     <Suspense fallback={null}>
-      <Page key={location.visit} invoiceId={match.invoiceId} />
-      {WITH_FOOTER.includes(match.page) && <Footer />}
+      {WITH_FOOTER.includes(match.page) ? (
+        <div className="app-shell">
+          <div className="app-main">
+            <Page key={location.visit} />
+          </div>
+          <Footer />
+        </div>
+      ) : (
+        <Page key={location.visit} invoiceId={match.invoiceId} />
+      )}
     </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
@@ -117,22 +118,23 @@ export default function FinancePage() {
       <div className="container">
         <TopNav active="finance" home="/finance" title="Financial Dashboard" subtitle="Financial Dashboard & Portfolio" />
 
-        <div className="header-card">
-          <div className="header-left">
-            <div className="pulse-icon-box">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
-            </div>
-            <div className="header-titles">
-              <h1>Financial Dashboard & Portfolio</h1>
-              <p>
-                {synced
+        <PageHeader
+          accent="#eab308"
+          title="Financial Dashboard &amp; Portfolio"
+          description={
+            <>
+              <span>{synced
                   ? `SimpleFIN Bridge • Last synced: ${synced.toLocaleDateString()} ${synced.toLocaleTimeString()}`
-                  : 'SimpleFIN Bridge Integration • Real-Time Institutional Balances & Growth'}
-              </p>
-            </div>
-          </div>
+                  : 'SimpleFIN Bridge Integration • Real-Time Institutional Balances & Growth'}</span>
+              <span>Balances, budgets, portfolio history and retirement projections.</span>
+            </>
+          }
+          icon={
+            <>
+              <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </>
+          }
+        >
           <div className="header-actions">
             <button className="btn btn-outline" onClick={() => setModal('settings')}>SimpleFIN Settings</button>
             <button className="btn btn-primary" disabled={syncing} onClick={() => void sync()}>
@@ -142,7 +144,7 @@ export default function FinancePage() {
               <span>{syncing ? 'Syncing...' : 'Sync Now'}</span>
             </button>
           </div>
-        </div>
+        </PageHeader>
 
         <Overview summary={summary} budget={budget} />
         <HistoryChart accounts={accounts} version={version} />

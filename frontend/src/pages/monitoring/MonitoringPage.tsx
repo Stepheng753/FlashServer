@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
@@ -124,29 +125,27 @@ export default function MonitoringPage() {
     <div className="container">
       <TopNav active="monitoring" home="/monitoring" title="Flash Server Monitoring" subtitle="Telemetry & Diagnostics Console" />
 
-      <div className="header-card">
-        <div className="header-left">
-          <div className="pulse-icon-box">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
-          </div>
-          <div className="header-headings">
-            <div className="title-row">
-              <h1>System Health & Operational Telemetry</h1>
-              <span className={`status-badge ${system && !system.is_wsl ? 'badge-healthy' : 'badge-normal'}`}>
-                {system ? system.environment || 'System Active' : 'Detecting...'}
-              </span>
-            </div>
-            <p className="header-description">
-              Live hardware telemetry, daemon process matrix, disk storage audits, and network mesh. Auto-refreshes every 10 seconds.
-            </p>
-          </div>
-        </div>
+      <PageHeader
+        accent="#e95420"
+        title="System Health &amp; Operational Telemetry"
+        badges={
+          <>
+            <span className={`status-badge ${system && !system.is_wsl ? 'badge-healthy' : 'badge-normal'}`}>
+                            {system ? system.environment || 'System Active' : 'Detecting...'}
+                          </span>
+          </>
+        }
+        description={<><span>Live hardware telemetry, processes, storage and services.</span><span>Auto-refreshes every 10 seconds.</span></>}
+        icon={
+          <>
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </>
+        }
+      >
         <div className="header-right">
           <div className="audit-time">Audited: <span>{audited}</span></div>
         </div>
-      </div>
+      </PageHeader>
 
       <div className="section-header">
         <div className="section-title">HARDWARE & OPERATING SYSTEM</div>

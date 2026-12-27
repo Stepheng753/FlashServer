@@ -1,3 +1,4 @@
+import { PageHeader } from '../../components/PageHeader';
 import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
@@ -307,21 +308,19 @@ export default function InvoicesPage() {
       <div className="container">
         <TopNav active="invoices" home="/invoices" title="Invoice Generator" subtitle="Billing Console & History" />
 
-        <div className="page-header">
-          <div className="header-left">
-            <div className="pulse-icon-box">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-            </div>
-            <div className="header-headings">
-              <h1>Invoices</h1>
-              <p>Create, send and track what you're owed.</p>
-            </div>
-          </div>
+        <PageHeader
+          accent="#10b981"
+          title="Invoices"
+          description={<><span>Create, send and track what you're owed.</span><span>Build PDFs, save presets and schedule recurring invoices.</span></>}
+          icon={
+            <>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+            </>
+          }
+        >
           <button className="btn btn-primary" onClick={newInvoice}>+ New Invoice</button>
-        </div>
+        </PageHeader>
 
         <div className="main-tabs-bar">
           {TABS.map(([id, label]) => (
