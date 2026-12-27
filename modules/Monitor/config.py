@@ -164,11 +164,6 @@ CRON_LOGS = [
         "path": os.path.join(MODULES_DIR, "TutoringCalculator", "logs", "cron.log")
     },
     {
-        "name": "Finance Daily Sync",
-        "schedule": "Not currently in crontab",
-        "path": os.path.join(MODULES_DIR, "Finance", "logs", "cron.log")
-    },
-    {
         "name": "Recurring Invoices",
         "schedule": "Daily at 02:00 AM",
         "path": os.path.join(MODULES_DIR, "InvoiceGenerator", "logs", "cron.log")
