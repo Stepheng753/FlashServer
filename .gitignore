@@ -1,48 +1,37 @@
-# Local environment and secrets
+# Secrets and local configuration (tracked examples live in config/examples/)
 .env
 *.env
-secrets.json
-**/secrets.json
-!config/secrets.template.json
-config.json
-**/config.json
-!config/config.template.json
-**/categories.json
-*.migrated_backup
-!config/categories.template.json
-!config/.gitkeep
-*credentials.json
-StephenG753-OAuth.json
-**/StephenG753-OAuth.json
+/config/*.json
+/config/credentials/
 *.pickle
 *.token
+*credentials.json
+secrets.json
+StephenG753-OAuth.json
 
-# Python & Virtual Environments
-.venv/
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# System & Config
-domainPortSetUp.json
-docs/setup/setup.conf
-*.csv
-*.sh
+# Runtime data: databases, logs
+data/
 *.db
 *.db-shm
 *.db-wal
 *.sqlite
 *.sqlite3
+*.csv
+*.log
+*.migrated_backup
 
+# Untracked leftovers of the pre-restructure layout on existing checkouts
+/modules/
 
-# Application Keys and Logs
-modules/TutoringCalculator/keys/*
-!modules/TutoringCalculator/keys/.gitkeep
-modules/TutoringCalculator/logs/*
-!modules/TutoringCalculator/logs/.gitkeep
-
-# Runtime data (databases)
-data/
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .coverage
 htmlcov/
+
+# Node
+node_modules/
+frontend/dist/
+*.tsbuildinfo

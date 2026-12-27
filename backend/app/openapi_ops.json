@@ -1,0 +1,3278 @@
+{
+ "tags": [
+  {
+   "description": "Crossroads Tutoring weekly billing, calendar event parsing, sheet management, Twilio reminders, and OAuth.",
+   "name": "Tutoring Calculator"
+  },
+  {
+   "description": "Flash Server hardware telemetry, disk storage monitoring, service health matrix, and diagnostic test suite.",
+   "name": "Monitoring"
+  },
+  {
+   "description": "Interactive Crossroads To-Do board, categorized task items, manual archiving, and reordering API.",
+   "name": "To Do"
+  },
+  {
+   "description": "Pure-Python on-demand vector PDF invoice generation, multi-company profiles, clients, presets, and history.",
+   "name": "Invoices"
+  },
+  {
+   "description": "SimpleFIN Bridge integration, live account balances, SQLite history keeping, net worth tracking, and interactive growth charts.",
+   "name": "Finance"
+  }
+ ],
+ "paths": {
+  "/api/finance/account/add": {
+   "post": {
+    "description": "Creates a manual account the bridge cannot see (property, private note, crypto). `account_type` is normalized: cash/savings, checking, credit, investment/retirement, or property_mortgage (negative balance becomes a mortgage). Also served at /api/finance/accounts/add.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "account_number_mask": {
+          "type": "string"
+         },
+         "account_type": {
+          "example": "property_mortgage",
+          "type": "string"
+         },
+         "apy_interest": {
+          "type": "string"
+         },
+         "balance": {
+          "type": "number"
+         },
+         "credit_limit": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "holdings_summary": {
+          "type": "string"
+         },
+         "institution": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "rewards_status": {
+          "type": "string"
+         },
+         "vested_balance": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Account created."
+     },
+     "400": {
+      "description": "Account name is required."
+     }
+    },
+    "summary": "Add Manual Account",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/account/{account_id}": {
+   "delete": {
+    "description": "Deletes an account and its history, then records a new snapshot. Also served as POST /api/finance/account/{account_id}/delete.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Account deleted."
+     },
+     "404": {
+      "description": "Account not found."
+     }
+    },
+    "summary": "Delete Account",
+    "tags": [
+     "Finance"
+    ]
+   },
+   "post": {
+    "description": "Updates account name, institution, type, balance, and metadata. Records a new snapshot.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "account_number_mask": {
+          "type": "string"
+         },
+         "account_type": {
+          "type": "string"
+         },
+         "apy_interest": {
+          "type": "string"
+         },
+         "balance": {
+          "type": "number"
+         },
+         "credit_limit": {
+          "type": "number"
+         },
+         "holdings_summary": {
+          "type": "string"
+         },
+         "institution": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "rewards_status": {
+          "type": "string"
+         },
+         "simplefin_id": {
+          "type": "string"
+         },
+         "vested_balance": {
+          "type": "number"
+         }
+        },
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Account updated."
+     },
+     "404": {
+      "description": "Account not found."
+     }
+    },
+    "summary": "Update Account",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/account/{account_id}/delete": {
+   "post": {
+    "description": "Same as DELETE /api/finance/account/{account_id}, for clients that cannot send DELETE.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Account deleted."
+     },
+     "404": {
+      "description": "Account not found."
+     }
+    },
+    "summary": "Delete Account (POST form)",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/accounts": {
+   "get": {
+    "description": "Returns all 10 institutions and accounts with current balances, rates, and rewards metadata.",
+    "responses": {
+     "200": {
+      "description": "List of accounts."
+     }
+    },
+    "summary": "List All Financial Accounts",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/budget": {
+   "get": {
+    "description": "Returns monthly income and expense totals, net monthly cash flow, and the lists of income and expense items.",
+    "responses": {
+     "200": {
+      "description": "Budget summary."
+     }
+    },
+    "summary": "Budget Summary",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/budget/item": {
+   "post": {
+    "description": "Creates a budget item, or updates it when `id` is supplied.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "amount": {
+          "description": "Monthly amount.",
+          "type": "number"
+         },
+         "category": {
+          "enum": [
+           "income",
+           "expense"
+          ],
+          "type": "string"
+         },
+         "details_json": {
+          "type": "object"
+         },
+         "due_date": {
+          "type": "string"
+         },
+         "frequency": {
+          "example": "monthly",
+          "type": "string"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "is_active": {
+          "enum": [
+           0,
+           1
+          ],
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "portal_url": {
+          "type": "string"
+         },
+         "raw_amount": {
+          "type": "number"
+         },
+         "sort_order": {
+          "type": "integer"
+         },
+         "tax_status": {
+          "enum": [
+           "pre-tax",
+           "post-tax"
+          ],
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Saved; returns item_id."
+     },
+     "400": {
+      "description": "Name is required."
+     }
+    },
+    "summary": "Create or Update Budget Item",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/budget/item/{item_id}": {
+   "delete": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Budget item removed."
+     },
+     "404": {
+      "description": "Item not found."
+     }
+    },
+    "summary": "Delete Budget Item",
+    "tags": [
+     "Finance"
+    ]
+   },
+   "get": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Budget item with parsed `details`."
+     },
+     "404": {
+      "description": "Budget item not found."
+     }
+    },
+    "summary": "Get Budget Item",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/budget/reorder": {
+   "post": {
+    "description": "Persists a manual ordering. Each id gets a position equal to its index in the list.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "ids": {
+          "example": [
+           3,
+           1,
+           2
+          ],
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "ids"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Order saved."
+     },
+     "400": {
+      "description": "ids must be a list of integers."
+     }
+    },
+    "summary": "Reorder Budget Items",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/budget/toggle/{item_id}": {
+   "post": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Active state flipped."
+     },
+     "404": {
+      "description": "Item not found."
+     }
+    },
+    "summary": "Toggle Budget Item Active",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/claim": {
+   "post": {
+    "description": "Exchanges a one-time SimpleFIN claim token for an access URL or saves an access URL directly.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "access_url": {
+          "type": "string"
+         },
+         "claim_token": {
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Claim status."
+     }
+    },
+    "summary": "Claim SimpleFIN Token / Save Access URL",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/deduplicate": {
+   "post": {
+    "description": "Merges duplicate accounts and links SimpleFIN IDs.",
+    "responses": {
+     "200": {
+      "description": "Deduplication summary including merged_count."
+     }
+    },
+    "summary": "Merge Duplicate Accounts",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/disconnect": {
+   "post": {
+    "description": "Clears the stored SimpleFIN access URL and claim token.",
+    "responses": {
+     "200": {
+      "description": "Credentials removed."
+     }
+    },
+    "summary": "Disconnect SimpleFIN",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/history": {
+   "get": {
+    "description": "Returns time-series snapshots for the interactive growth chart. Combined by default; pass account_id for one account's balance history, or groups to get one summed series per account group.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "timeframe",
+      "required": false,
+      "schema": {
+       "enum": [
+        "1m",
+        "3m",
+        "6m",
+        "1y",
+        "all"
+       ],
+       "type": "string"
+      }
+     },
+     {
+      "description": "Return that account's balance history in the net_worth series.",
+      "in": "query",
+      "name": "account_id",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Comma-separated account groups: cash, credit, investment, property_mortgage. Adds a series object keyed by group.",
+      "in": "query",
+      "name": "groups",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Historical snapshot data formatted for Chart.js (labels, net_worth, assets, liabilities, liquid_cash, investments, mortgage, credit, series)."
+     }
+    },
+    "summary": "Historical Growth Trajectory",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/settings": {
+   "get": {
+    "description": "Returns current connection status, masked access URL, and last sync timestamp.",
+    "responses": {
+     "200": {
+      "description": "Connection settings status."
+     }
+    },
+    "summary": "SimpleFIN Connection Settings",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/settings/order": {
+   "get": {
+    "description": "Returns the saved custom account order for each category (cash, credit, investment, property_mortgage).",
+    "responses": {
+     "200": {
+      "description": "Object with an `orders` map of category to list of account IDs."
+     }
+    },
+    "summary": "Get Account Display Order",
+    "tags": [
+     "Finance"
+    ]
+   },
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "example": "cash",
+          "type": "string"
+         },
+         "order": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "category",
+         "order"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Order saved."
+     },
+     "400": {
+      "description": "Invalid order payload."
+     }
+    },
+    "summary": "Save Account Display Order",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/summary": {
+   "get": {
+    "description": "Returns calculated Net Worth, Total Assets, Total Liabilities, Liquid Cash, Investments, Debts, and categorized accounts.",
+    "responses": {
+     "200": {
+      "description": "Financial summary data."
+     }
+    },
+    "summary": "Financial KPI Summary",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/finance/sync": {
+   "post": {
+    "description": "Fetches latest balances from SimpleFIN Bridge and stores a new historical snapshot in SQLite.",
+    "responses": {
+     "200": {
+      "description": "Sync status and count of updated accounts."
+     }
+    },
+    "summary": "Sync Accounts from SimpleFIN",
+    "tags": [
+     "Finance"
+    ]
+   }
+  },
+  "/api/invoices": {
+   "get": {
+    "description": "Lists invoices with optional filtering by status, search, client, sender, and dates.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "search",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "client_id",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sender_id",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start_date",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end_date",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "List of invoices."
+     }
+    },
+    "summary": "List Invoices",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Creates an invoice, saves snapshots and line items.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "client_id": {
+          "type": "integer"
+         },
+         "client_name": {
+          "type": "string"
+         },
+         "discount_amount": {
+          "type": "number"
+         },
+         "due_date": {
+          "type": "string"
+         },
+         "invoice_number": {
+          "type": "string"
+         },
+         "issue_date": {
+          "type": "string"
+         },
+         "items": {
+          "items": {
+           "properties": {
+            "description": {
+             "type": "string"
+            },
+            "quantity": {
+             "type": "number"
+            },
+            "unit_price": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "description"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "payment_instructions": {
+          "type": "string"
+         },
+         "sender_id": {
+          "type": "integer"
+         },
+         "status": {
+          "enum": [
+           "draft",
+           "sent",
+           "paid",
+           "void"
+          ],
+          "type": "string"
+         },
+         "tax_rate": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "client_name",
+         "items"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Invoice created."
+     }
+    },
+    "summary": "Create Invoice",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/clients": {
+   "get": {
+    "description": "Returns all saved client records.",
+    "responses": {
+     "200": {
+      "description": "List of clients."
+     }
+    },
+    "summary": "List Saved Clients",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Adds a new client record.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Client created."
+     }
+    },
+    "summary": "Create Client",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/clients/{client_id}": {
+   "delete": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "client_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Deleted successfully."
+     }
+    },
+    "summary": "Delete Client",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "get": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "client_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Client object."
+     },
+     "404": {
+      "description": "Client not found."
+     }
+    },
+    "summary": "Get Client",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "put": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "client_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Updated successfully."
+     }
+    },
+    "summary": "Update Client",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/hours": {
+   "get": {
+    "description": "Sums busy-event hours per calendar listed in HOURS_CALENDARS (config/app.json), read through the main Google account.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "range",
+      "schema": {
+       "default": "month",
+       "enum": [
+        "week",
+        "last_week",
+        "month",
+        "last_month",
+        "year",
+        "custom"
+       ],
+       "type": "string"
+      }
+     },
+     {
+      "description": "Required when range=custom.",
+      "in": "query",
+      "name": "start",
+      "schema": {
+       "format": "date",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Inclusive; required when range=custom.",
+      "in": "query",
+      "name": "end",
+      "schema": {
+       "format": "date",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Per-calendar hours, event_count, events (date, start, end, title, minutes), optional per-calendar error, and total_hours."
+     },
+     "400": {
+      "description": "Unknown range or invalid custom dates."
+     },
+     "401": {
+      "description": "Google is not authorized."
+     }
+    },
+    "summary": "Calculate Calendar Hours",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/hours/calendars": {
+   "get": {
+    "description": "Lists calendars visible to the main Google account (id, name, access role) for filling HOURS_CALENDARS.",
+    "responses": {
+     "200": {
+      "description": "Array of calendars."
+     },
+     "401": {
+      "description": "Google is not authorized."
+     }
+    },
+    "summary": "List Google Calendars",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/hours/sources": {
+   "get": {
+    "description": "Names of the calendars listed in HOURS_CALENDARS (config/app.json). These are the values a preset line item can use in hours_calendar.",
+    "responses": {
+     "200": {
+      "description": "Array of calendar names."
+     }
+    },
+    "summary": "List Configured Hours Calendars",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/next-number": {
+   "get": {
+    "description": "Calculates the next sequential invoice number for current year (e.g. INV-YYYY-001).",
+    "responses": {
+     "200": {
+      "description": "Next invoice number string."
+     }
+    },
+    "summary": "Get Next Invoice Number",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/presets": {
+   "get": {
+    "description": "Lists presets across all clients.",
+    "responses": {
+     "200": {
+      "description": "List of presets."
+     }
+    },
+    "summary": "List All Presets",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Saves reusable line items and optional recurring schedule as a template for a client.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "auto_status": {
+          "description": "Ignored. Recurring invoices are always created as drafts.",
+          "enum": [
+           "draft"
+          ],
+          "type": "string"
+         },
+         "client_id": {
+          "type": "integer"
+         },
+         "default_due_days": {
+          "type": "integer"
+         },
+         "discount_amount": {
+          "type": "number"
+         },
+         "hours_range": {
+          "default": "last_month",
+          "description": "Period used for hours_calendar line items, measured from the day the invoice is generated.",
+          "enum": [
+           "last_month",
+           "last_week",
+           "month",
+           "week"
+          ],
+          "type": "string"
+         },
+         "is_recurring": {
+          "type": "boolean"
+         },
+         "items": {
+          "items": {
+           "properties": {
+            "description": {
+             "type": "string"
+            },
+            "hours_calendar": {
+             "description": "Calendar name from /api/invoices/hours/sources, or __all__ for every calendar. When set, quantity is replaced by that calendar's busy hours for hours_range each time an invoice is generated.",
+             "type": "string"
+            },
+            "quantity": {
+             "type": "number"
+            },
+            "unit_price": {
+             "type": "number"
+            }
+           },
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "payment_instructions": {
+          "type": "string"
+         },
+         "preset_name": {
+          "type": "string"
+         },
+         "recurrence_day": {
+          "type": "integer"
+         },
+         "recurrence_start_date": {
+          "type": "string"
+         },
+         "recurrence_type": {
+          "enum": [
+           "monthly",
+           "biweekly",
+           "weekly"
+          ],
+          "type": "string"
+         },
+         "sender_id": {
+          "type": "integer"
+         },
+         "tax_rate": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "client_id",
+         "preset_name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Preset created."
+     }
+    },
+    "summary": "Create Client Preset",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/presets/detail/{preset_id}": {
+   "get": {
+    "description": "Returns a single preset by ID.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "preset_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Preset object."
+     },
+     "404": {
+      "description": "Preset not found."
+     }
+    },
+    "summary": "Get Preset",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/presets/{client_id}": {
+   "get": {
+    "description": "Returns saved recurring line item presets for a client.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "client_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "List of presets."
+     }
+    },
+    "summary": "Get Client Presets",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/presets/{preset_id}": {
+   "delete": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "preset_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Preset deleted."
+     },
+     "404": {
+      "description": "Preset not found."
+     }
+    },
+    "summary": "Delete Preset",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "put": {
+    "description": "Replaces a preset's name, line items, and recurrence settings.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "preset_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "auto_status": {
+          "description": "Ignored. Recurring invoices are always created as drafts.",
+          "enum": [
+           "draft"
+          ],
+          "type": "string"
+         },
+         "default_due_days": {
+          "type": "integer"
+         },
+         "discount_amount": {
+          "type": "number"
+         },
+         "hours_range": {
+          "default": "last_month",
+          "description": "Period used for hours_calendar line items, measured from the day the invoice is generated.",
+          "enum": [
+           "last_month",
+           "last_week",
+           "month",
+           "week"
+          ],
+          "type": "string"
+         },
+         "is_recurring": {
+          "type": "boolean"
+         },
+         "items": {
+          "items": {
+           "properties": {
+            "description": {
+             "type": "string"
+            },
+            "hours_calendar": {
+             "description": "Calendar name from /api/invoices/hours/sources, or __all__ for every calendar. When set, quantity is replaced by that calendar's busy hours for hours_range each time an invoice is generated.",
+             "type": "string"
+            },
+            "quantity": {
+             "type": "number"
+            },
+            "unit_price": {
+             "type": "number"
+            }
+           },
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "payment_instructions": {
+          "type": "string"
+         },
+         "preset_name": {
+          "type": "string"
+         },
+         "recurrence_day": {
+          "type": "integer"
+         },
+         "recurrence_start_date": {
+          "type": "string"
+         },
+         "recurrence_type": {
+          "enum": [
+           "monthly",
+           "biweekly",
+           "weekly"
+          ],
+          "type": "string"
+         },
+         "sender_id": {
+          "type": "integer"
+         },
+         "tax_rate": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "preset_name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Preset updated."
+     },
+     "400": {
+      "description": "preset_name is required."
+     },
+     "404": {
+      "description": "Preset not found."
+     }
+    },
+    "summary": "Update Preset",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/recurring": {
+   "get": {
+    "description": "Lists all active recurring invoice templates and rules across clients.",
+    "responses": {
+     "200": {
+      "description": "List of active recurring templates."
+     }
+    },
+    "summary": "List Recurring Presets",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/recurring/run": {
+   "get": {
+    "description": "Evaluates recurring preset schedules for a given date (defaults to today in PST) and generates invoices. Invoices are always created as drafts and are never emailed. Line items with hours_calendar get their quantity from that calendar for the preset's hours_range. (Equivalent to POST.)",
+    "parameters": [
+     {
+      "description": "Target date (YYYY-MM-DD) to evaluate against.",
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Recurring run summary and list of created invoices."
+     }
+    },
+    "summary": "Trigger Daily Recurring Invoices Check",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Evaluates recurring preset schedules for a given date (defaults to today in PST) and generates invoices. Invoices are always created as drafts and are never emailed. Line items with hours_calendar get their quantity from that calendar for the preset's hours_range.",
+    "parameters": [
+     {
+      "description": "Target date (YYYY-MM-DD) to evaluate against.",
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Recurring run summary and list of created invoices."
+     }
+    },
+    "summary": "Trigger Daily Recurring Invoices Check",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/senders": {
+   "get": {
+    "description": "Returns all business/company profiles used in the 'From' block.",
+    "responses": {
+     "200": {
+      "description": "List of sender profiles."
+     }
+    },
+    "summary": "List Sender Profiles",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Creates a new business or entity profile.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "default_notes": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "is_default": {
+          "enum": [
+           0,
+           1
+          ],
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "payment_instructions": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "website": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Sender profile created."
+     }
+    },
+    "summary": "Create Sender Profile",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/senders/{sender_id}": {
+   "delete": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sender_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Deleted successfully."
+     }
+    },
+    "summary": "Delete Sender Profile",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "get": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sender_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Sender profile object."
+     },
+     "404": {
+      "description": "Sender profile not found."
+     }
+    },
+    "summary": "Get Sender Profile",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "put": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sender_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "default_notes": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "is_default": {
+          "enum": [
+           0,
+           1
+          ],
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "payment_instructions": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "website": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Updated successfully."
+     }
+    },
+    "summary": "Update Sender Profile",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/senders/{sender_id}/default": {
+   "patch": {
+    "description": "Marks a sender profile as the default used for new and recurring invoices.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sender_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Default sender updated."
+     },
+     "404": {
+      "description": "Sender profile not found."
+     }
+    },
+    "summary": "Set Default Sender",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/summary": {
+   "get": {
+    "description": "Returns total invoiced, outstanding balances, collected payments, and client counts.",
+    "responses": {
+     "200": {
+      "description": "Summary metrics JSON."
+     }
+    },
+    "summary": "Dashboard Aggregate Metrics",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/{invoice_id}": {
+   "delete": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Invoice deleted."
+     }
+    },
+    "summary": "Delete Invoice",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "get": {
+    "description": "Returns invoice details including historical snapshots and line items.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Invoice details object."
+     },
+     "404": {
+      "description": "Invoice not found."
+     }
+    },
+    "summary": "Get Invoice Detail",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "put": {
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Invoice updated."
+     }
+    },
+    "summary": "Update Invoice",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/{invoice_id}/duplicate": {
+   "post": {
+    "description": "Duplicates an invoice into a fresh draft with today's date and next invoice #.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Duplicated draft created."
+     }
+    },
+    "summary": "Duplicate Invoice",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/{invoice_id}/email": {
+   "get": {
+    "description": "Returns to, cc, subject, message and attachment name, pre-filled from the matching preset.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Email draft."
+     },
+     "404": {
+      "description": "Invoice not found."
+     }
+    },
+    "summary": "Get Invoice Email Draft",
+    "tags": [
+     "Invoices"
+    ]
+   },
+   "post": {
+    "description": "Sends a real email through Gmail with the invoice PDF attached, then marks a draft invoice as sent.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "cc": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "to": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "to",
+         "subject"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Email sent."
+     },
+     "400": {
+      "description": "Invalid address or missing subject."
+     },
+     "404": {
+      "description": "Invoice not found."
+     },
+     "415": {
+      "description": "Body was not JSON."
+     },
+     "502": {
+      "description": "Gmail rejected the send."
+     },
+     "503": {
+      "description": "Google authorization expired."
+     }
+    },
+    "summary": "Email Invoice",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/{invoice_id}/pdf": {
+   "get": {
+    "description": "Generates a vector PDF on-the-fly from stored invoice data and streams as download. Zero disk PDF storage.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      },
+      "description": "Vector PDF binary stream."
+     }
+    },
+    "summary": "Download Pure-Python Vector PDF",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/invoices/{invoice_id}/status": {
+   "patch": {
+    "description": "Updates invoice status (draft, sent, paid, overdue, void).",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "status": {
+          "enum": [
+           "draft",
+           "sent",
+           "paid",
+           "overdue",
+           "void"
+          ],
+          "type": "string"
+         }
+        },
+        "required": [
+         "status"
+        ],
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Status updated."
+     }
+    },
+    "summary": "Update Invoice Status",
+    "tags": [
+     "Invoices"
+    ]
+   }
+  },
+  "/api/monitoring/diagnostics": {
+   "get": {
+    "description": "Runs comprehensive health checks across disks, RAM, thermals, services, and cron jobs, returning an overall audit result.",
+    "responses": {
+     "200": {
+      "description": "JSON diagnostic audit report."
+     }
+    },
+    "summary": "Diagnostic Test Suite Audit",
+    "tags": [
+     "Monitoring"
+    ]
+   }
+  },
+  "/api/monitoring/processes": {
+   "get": {
+    "description": "Returns list of top running processes sorted by RAM (RSS) or CPU utilization.",
+    "parameters": [
+     {
+      "description": "Sort metric: 'ram' (default) or 'cpu'.",
+      "in": "query",
+      "name": "sort",
+      "required": false,
+      "schema": {
+       "default": "ram",
+       "enum": [
+        "ram",
+        "cpu"
+       ],
+       "type": "string"
+      }
+     },
+     {
+      "description": "Number of processes to return (default 10).",
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON list of top processes."
+     }
+    },
+    "summary": "Top Processes by RAM or CPU",
+    "tags": [
+     "Monitoring"
+    ]
+   }
+  },
+  "/api/monitoring/services": {
+   "get": {
+    "description": "Probes all configured flash-server services (Immich, Jellyfin, qBittorrent, n8n, Postgres, AIU, etc.) and returns real-time status and latencies.",
+    "responses": {
+     "200": {
+      "description": "JSON array of service statuses."
+     }
+    },
+    "summary": "Services & Docker Health Matrix",
+    "tags": [
+     "Monitoring"
+    ]
+   }
+  },
+  "/api/monitoring/storage": {
+   "get": {
+    "description": "Returns capacity, usage, and alert status for all mounted disks and flash-server network shares.",
+    "responses": {
+     "200": {
+      "description": "JSON array of storage partitions."
+     }
+    },
+    "summary": "Storage Devices & Mounts",
+    "tags": [
+     "Monitoring"
+    ]
+   }
+  },
+  "/api/monitoring/system": {
+   "get": {
+    "description": "Returns CPU load %, core count, load averages, temperature, RAM/Swap metrics, and host/kernel specs.",
+    "responses": {
+     "200": {
+      "description": "JSON hardware and host specifications."
+     }
+    },
+    "summary": "System & Hardware Telemetry",
+    "tags": [
+     "Monitoring"
+    ]
+   }
+  },
+  "/api/todo/archive-all": {
+   "post": {
+    "description": "Archives all active tasks (optionally filtered by category).",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Archived count returned."
+     }
+    },
+    "summary": "Archive All Tasks",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/archive-completed": {
+   "post": {
+    "description": "Immediately archives all currently crossed-out (completed) active tasks across categories.",
+    "responses": {
+     "200": {
+      "description": "Archived count returned."
+     }
+    },
+    "summary": "Archive Completed Tasks",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories": {
+   "get": {
+    "description": "Retrieves the list of active task categories and associated hex color codes and status from the SQLite categories table.",
+    "responses": {
+     "200": {
+      "description": "JSON list of categories."
+     }
+    },
+    "summary": "List Categories",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "post": {
+    "description": "Creates a new category with a unique name and color.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "color": {
+          "example": "#5b95cb",
+          "type": "string"
+         },
+         "name": {
+          "example": "New Project",
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "JSON object with success boolean and created category."
+     },
+     "400": {
+      "description": "Category name required or duplicate active category."
+     },
+     "409": {
+      "description": "Category exists in archived status (conflict)."
+     }
+    },
+    "summary": "Create New Category",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/archived-summary": {
+   "get": {
+    "description": "Retrieves all archived categories and their archived tasks.",
+    "responses": {
+     "200": {
+      "description": "JSON object with archived_categories list."
+     }
+    },
+    "summary": "List Archived Categories with Tasks",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/reorder": {
+   "post": {
+    "description": "Saves the display order of categories. Names not listed keep their current order value.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "names": {
+          "description": "Category names in the desired order.",
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "names"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Order saved."
+     },
+     "400": {
+      "description": "names list expected."
+     }
+    },
+    "summary": "Reorder Categories",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/status": {
+   "patch": {
+    "description": "Updates the status text bar for a specific category.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "example": "ASH",
+          "type": "string"
+         },
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "required": [
+         "category"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     },
+     "400": {
+      "description": "Category name required."
+     }
+    },
+    "summary": "Update Category Status",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "post": {
+    "description": "Updates the status text bar for a specific category. (Equivalent to PATCH.)",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "example": "ASH",
+          "type": "string"
+         },
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "required": [
+         "category"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     },
+     "400": {
+      "description": "Category name required."
+     }
+    },
+    "summary": "Update Category Status",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "put": {
+    "description": "Updates the status text bar for a specific category. (Equivalent to PATCH.)",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "example": "ASH",
+          "type": "string"
+         },
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "required": [
+         "category"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     },
+     "400": {
+      "description": "Category name required."
+     }
+    },
+    "summary": "Update Category Status",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/{category_id}": {
+   "patch": {
+    "description": "Updates a category's name, color, status or custom status text, or display order. Renaming a category moves its tasks with it. Also accepts PUT.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "color": {
+          "example": "#5b95cb",
+          "type": "string"
+         },
+         "custom_status": {
+          "type": "string"
+         },
+         "display_order": {
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "status": {
+          "description": "'active' or 'archived'. Any other text is stored as the custom status text.",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     },
+     "400": {
+      "description": "Invalid name or color, or duplicate name."
+     },
+     "404": {
+      "description": "Category not found."
+     }
+    },
+    "summary": "Update Category",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "put": {
+    "description": "Updates a category's name, color, status or custom status text, or display order. Renaming a category moves its tasks with it. Also accepts PUT. (Equivalent to PATCH.)",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "color": {
+          "example": "#5b95cb",
+          "type": "string"
+         },
+         "custom_status": {
+          "type": "string"
+         },
+         "display_order": {
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "status": {
+          "description": "'active' or 'archived'. Any other text is stored as the custom status text.",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     },
+     "400": {
+      "description": "Invalid name or color, or duplicate name."
+     },
+     "404": {
+      "description": "Category not found."
+     }
+    },
+    "summary": "Update Category",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/{category_id}/archive": {
+   "post": {
+    "description": "Archives a category and cascades to automatically archive all its active tasks.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON object with category and tasks_archived count."
+     },
+     "404": {
+      "description": "Category not found."
+     }
+    },
+    "summary": "Archive Category",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/{category_id}/restore": {
+   "post": {
+    "description": "Restores an archived category to active status without changing task archival status.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON object with restored active category."
+     },
+     "404": {
+      "description": "Category not found."
+     }
+    },
+    "summary": "Restore Category",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/categories/{category_name}/status": {
+   "patch": {
+    "description": "Updates the status text bar of the category named in the URL. Also accepts PUT and POST.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_name",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     }
+    },
+    "summary": "Update Category Status (by Name in Path)",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "post": {
+    "description": "Updates the status text bar of the category named in the URL. Also accepts PUT and POST. (Equivalent to PATCH.)",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_name",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     }
+    },
+    "summary": "Update Category Status (by Name in Path)",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "put": {
+    "description": "Updates the status text bar of the category named in the URL. Also accepts PUT and POST. (Equivalent to PATCH.)",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_name",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "status": {
+          "example": "In Progress",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "JSON object with success boolean and updated category."
+     }
+    },
+    "summary": "Update Category Status (by Name in Path)",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/delete-all": {
+   "post": {
+    "description": "Permanently deletes all tasks in a view (active or archived, optionally filtered by category).",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "status": {
+          "enum": [
+           "active",
+           "archived"
+          ],
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Deleted count returned."
+     }
+    },
+    "summary": "Delete All Tasks",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/items": {
+   "get": {
+    "description": "Retrieves active or archived tasks, optionally filtered by category name.",
+    "parameters": [
+     {
+      "description": "Task status filter ('active' or 'archived', defaults to 'active')",
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "active",
+       "enum": [
+        "active",
+        "archived"
+       ],
+       "type": "string"
+      }
+     },
+     {
+      "description": "Optional category name filter",
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON object with status, categories, and tasks list."
+     }
+    },
+    "summary": "List Tasks",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "post": {
+    "description": "Adds a new task item under a specified category box.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "example": "Crossroads Tutoring",
+          "type": "string"
+         },
+         "day_tag": {
+          "example": "Monday",
+          "type": "string"
+         },
+         "size_tag": {
+          "enum": [
+           "Small",
+           "Medium",
+           "Long"
+          ],
+          "example": "Medium",
+          "type": "string"
+         },
+         "text": {
+          "example": "Grade homework assignments",
+          "type": "string"
+         }
+        },
+        "required": [
+         "text"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Task created successfully."
+     },
+     "400": {
+      "description": "Validation error."
+     }
+    },
+    "summary": "Create New Task",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/items/{item_id}": {
+   "delete": {
+    "description": "Permanently deletes a task from the database.",
+    "parameters": [
+     {
+      "description": "Task ID",
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Task deleted successfully."
+     },
+     "404": {
+      "description": "Task not found."
+     }
+    },
+    "summary": "Delete Task",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "patch": {
+    "description": "Modifies task text, completion status, category, weekday tag, or size tag.",
+    "parameters": [
+     {
+      "description": "Task ID",
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "completed": {
+          "enum": [
+           0,
+           1
+          ],
+          "type": "integer"
+         },
+         "day_tag": {
+          "example": "Monday",
+          "type": "string"
+         },
+         "size_tag": {
+          "enum": [
+           "Small",
+           "Medium",
+           "Long",
+           ""
+          ],
+          "example": "Small",
+          "type": "string"
+         },
+         "text": {
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Task updated successfully."
+     },
+     "404": {
+      "description": "Task not found."
+     }
+    },
+    "summary": "Update Task",
+    "tags": [
+     "To Do"
+    ]
+   },
+   "put": {
+    "description": "Modifies task text, completion status, category, weekday tag, or size tag. (Equivalent to PATCH.)",
+    "parameters": [
+     {
+      "description": "Task ID",
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "completed": {
+          "enum": [
+           0,
+           1
+          ],
+          "type": "integer"
+         },
+         "day_tag": {
+          "example": "Monday",
+          "type": "string"
+         },
+         "size_tag": {
+          "enum": [
+           "Small",
+           "Medium",
+           "Long",
+           ""
+          ],
+          "example": "Small",
+          "type": "string"
+         },
+         "text": {
+          "type": "string"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Task updated successfully."
+     },
+     "404": {
+      "description": "Task not found."
+     }
+    },
+    "summary": "Update Task",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/items/{item_id}/restore": {
+   "post": {
+    "description": "Restores an archived task back to the active board.",
+    "parameters": [
+     {
+      "description": "Task ID",
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Task restored."
+     },
+     "404": {
+      "description": "Task not found."
+     }
+    },
+    "summary": "Restore Archived Task",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/todo/reorder": {
+   "post": {
+    "description": "Updates display order and category assignments for ordered tasks.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "items": {
+          "items": {
+           "properties": {
+            "category": {
+             "type": "string"
+            },
+            "display_order": {
+             "type": "integer"
+            },
+            "id": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "id",
+            "display_order"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "items"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Tasks reordered successfully."
+     }
+    },
+    "summary": "Reorder Tasks",
+    "tags": [
+     "To Do"
+    ]
+   }
+  },
+  "/api/tutoring/calc-hours": {
+   "get": {
+    "description": "Queries the 'Tutoring' calendar for events ending in 'Tutoring' with default/primary color, consolidating hours by student's first name.",
+    "parameters": [
+     {
+      "description": "Start date in MM.DD.YY or YYYY-MM-DD format",
+      "in": "query",
+      "name": "start_date",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "End date in MM.DD.YY or YYYY-MM-DD format",
+      "in": "query",
+      "name": "end_date",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "Amelie": 4.0,
+         "Elijah": 3.0,
+         "Ellie": 4.5,
+         "Jack": 3.0,
+         "Michael": 5.75
+        }
+       }
+      },
+      "description": "Tutoring hours consolidated by student name."
+     }
+    },
+    "summary": "Calculate Tutoring Hours from Google Calendar",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/copy-template": {
+   "post": {
+    "description": "Copies the master template sheet into the year folder, renames it to 'MM.DD.YY - MM.DD.YY CALCULATED', updates C1 (start date) and D1 (end date), and returns the sheet ID and editable URL.",
+    "parameters": [
+     {
+      "description": "Start date in MM.DD.YY or YYYY-MM-DD format. If omitted, automatically computed.",
+      "in": "query",
+      "name": "start_date",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "End date in MM.DD.YY or YYYY-MM-DD format. If omitted, automatically computed.",
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "sheet_id": "1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA",
+         "sheet_url": "https://docs.google.com/spreadsheets/d/1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA/edit",
+         "status": "success",
+         "title": "08.31.26 - 09.06.26 CALCULATED"
+        }
+       }
+      },
+      "description": "Template copied successfully."
+     }
+    },
+    "summary": "Copy Student Pay Template Sheet",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/dates": {
+   "get": {
+    "description": "Calculates the previous Monday date (or previous Monday if today is Monday) and the following Sunday in MM.DD.YY format.",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "end_date": "09.06.26",
+         "end_date_full": "2026-09-06",
+         "start_date": "08.31.26",
+         "start_date_full": "2026-08-31"
+        }
+       }
+      },
+      "description": "Calculated start_date and end_date."
+     }
+    },
+    "summary": "Get Billing Date Range",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/previous-balances": {
+   "get": {
+    "description": "Finds the sheet for the previous week (7 days prior to start_date) and returns all students whose status is 'Need to Pay' along with their Total Balance.",
+    "parameters": [
+     {
+      "description": "Start date of current week (MM.DD.YY)",
+      "in": "query",
+      "name": "start_date",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "End date of current week (MM.DD.YY)",
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "Elijah": 180.0,
+         "Ellie": 270.0
+        }
+       }
+      },
+      "description": "Previous balances by student first name."
+     }
+    },
+    "summary": "Fetch Prior Week's Unpaid Balances",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/run-calc": {
+   "post": {
+    "description": "Executes full weekly pay run (scheduled Mondays at 4:00 AM PST): extracts Google Calendar hours and prior unpaid balances; if nobody owes anything it returns status 'no_balance' without creating a sheet or emailing. Otherwise it copies the master template into the year folder named 'MM.DD.YY - MM.DD.YY CALCULATED', populates spreadsheet, and sends email summary (unless send_email=false).",
+    "parameters": [
+     {
+      "description": "Billing start date (MM.DD.YY). Automatically computed if omitted.",
+      "in": "query",
+      "name": "start_date",
+      "required": false,
+      "schema": {
+       "example": "09.14.26",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Billing end date (MM.DD.YY). Automatically computed if omitted.",
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "example": "09.20.26",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Whether to send notification email. Defaults to true (automatic for cron jobs). Set to false to omit email (used by dashboard button).",
+      "in": "query",
+      "name": "send_email",
+      "required": false,
+      "schema": {
+       "default": true,
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "email_status": "sent",
+         "message": "Successfully calculated tutoring billing for 09.14.26 - 09.20.26. Email notification sent.",
+         "send_email": true,
+         "sheet_id": "1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA",
+         "sheet_title": "09.14.26 - 09.20.26 CALCULATED",
+         "sheet_url": "https://docs.google.com/spreadsheets/d/1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA/edit",
+         "status": "success",
+         "total_balance": "$480.00"
+        }
+       }
+      },
+      "description": "Weekly pay calculation completed successfully."
+     },
+     "500": {
+      "description": "Calculation or Google API error."
+     }
+    },
+    "summary": "Run Weekly Pay Calculation (Full Orchestration)",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/run-send-texts": {
+   "post": {
+    "description": "Dispatches Twilio SMS reminders to parents (scheduled Mondays at 12:00 PM PST). Aborts if sheet title still contains 'CALCULATED'. If approved, sends SMS reminders to students with Total Balance > 0 and blank status, updates status to 'Need to Pay', and logs to text_messages.log.",
+    "parameters": [
+     {
+      "description": "Google Sheet ID (optional; auto-locates current week's sheet if omitted)",
+      "in": "query",
+      "name": "sheet_id",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "messages": [
+          {
+           "phone": "+19512190584",
+           "status": "sent",
+           "student": "Elijah Dinh"
+          }
+         ],
+         "sent_count": 5,
+         "status": "success"
+        }
+       }
+      },
+      "description": "SMS dispatch completed or skipped due to CALCULATED guard."
+     },
+     "400": {
+      "description": "Multiple sheets found or invalid request."
+     }
+    },
+    "summary": "Run SMS Payment Reminders Guarded by Approval",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/status": {
+   "get": {
+    "description": "Returns live billing dates, Google auth state, current week sheet metadata, and Drive folder links.",
+    "parameters": [
+     {
+      "description": "Pass 1 to search Google Drive for the current week's sheet.",
+      "in": "query",
+      "name": "check_sheet",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "enum": [
+        0,
+        1
+       ],
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Tutoring calculation and cloud service status."
+     }
+    },
+    "summary": "Get Tutoring Service & Sheet Status",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/text-logs": {
+   "get": {
+    "description": "Returns the contents of text_messages.log containing full history of sent SMS payment notices.",
+    "responses": {
+     "200": {
+      "content": {
+       "text/plain": {
+        "example": "[2026-09-07 10:00:01 PST] SENT to Ms. Sandy (+19512190584) for Elijah Dinh: Elijah: $180.00..."
+       }
+      },
+      "description": "Log file content."
+     }
+    },
+    "summary": "Retrieve Text Message Audit Logs",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  },
+  "/api/tutoring/update-sheet": {
+   "post": {
+    "description": "Action 'update_hours': reads C1/D1 dates, fetches calc-hours and previous-balances, and updates Column D (# Hours) and Column G (Remaining Balance). Action 'update_pay_status': converts blank statuses for active students to 'Need to Pay'.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "action": {
+          "description": "Action to perform",
+          "enum": [
+           "update_hours",
+           "update_pay_status"
+          ],
+          "type": "string"
+         },
+         "sheet_id": {
+          "description": "Google Sheet ID to update",
+          "type": "string"
+         }
+        },
+        "required": [
+         "sheet_id",
+         "action"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "example": {
+         "action": "update_hours",
+         "sheet_id": "1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA",
+         "sheet_url": "https://docs.google.com/spreadsheets/d/1S5f5pKJZAvEW49sOrv-mbA7bqZs9_93WbcUNCNMHJBA/edit",
+         "status": "success"
+        }
+       }
+      },
+      "description": "Sheet updated successfully."
+     }
+    },
+    "summary": "Update Sheet Hours or Pay Statuses",
+    "tags": [
+     "Tutoring Calculator"
+    ]
+   }
+  }
+ }
+}
