@@ -7,6 +7,7 @@ services:
     hostname: flash-server
     restart: unless-stopped
     user: "1000:1000"
+    pid: host # so the Monitor lists the server's processes, not just this container's
     environment:
       HOME: /tmp
       TZ: America/Los_Angeles
@@ -21,7 +22,9 @@ services:
       - ./modules/TutoringCalculator/keys:/app/modules/TutoringCalculator/keys
       - ./modules/TutoringCalculator/logs:/app/modules/TutoringCalculator/logs
       # read-only views for the Monitor page
-      - /home/flash-server/.logs:/home/flash-server/.logs:ro
+      - ./modules/Finance/logs:/app/modules/Finance/logs:ro
+      - ./modules/InvoiceGenerator/logs:/app/modules/InvoiceGenerator/logs:ro
+      - /etc/passwd:/etc/passwd:ro # process owner names
       - /etc/os-release:/etc/os-release:ro
       - type: bind
         source: /media/NetworkShare

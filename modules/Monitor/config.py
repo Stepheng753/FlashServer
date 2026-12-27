@@ -149,26 +149,29 @@ SERVICES_MATRIX = [
     }
 ]
 
+# The crontab writes each job's log inside its module
+MODULES_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 CRON_LOGS = [
     {
         "name": "Weekly Pay Calculator",
         "schedule": "Every Monday at 04:00 AM",
-        "path": "/home/flash-server/.logs/cron_calc.log"
+        "path": os.path.join(MODULES_DIR, "TutoringCalculator", "logs", "cron.log")
     },
     {
         "name": "Weekly SMS Dispatch",
-        "schedule": "Every Monday at 12:00 PM UTC",
-        "path": "/home/flash-server/.logs/cron_texts.log"
+        "schedule": "Every Monday at 12:00 PM",
+        "path": os.path.join(MODULES_DIR, "TutoringCalculator", "logs", "cron.log")
     },
     {
         "name": "Finance Daily Sync",
-        "schedule": "Every night at 11:50 PM",
-        "path": "/home/flash-server/.logs/cron_finance_sync.log"
+        "schedule": "Not currently in crontab",
+        "path": os.path.join(MODULES_DIR, "Finance", "logs", "cron.log")
     },
     {
         "name": "Recurring Invoices",
-        "schedule": "Daily at 05:00 AM",
-        "path": "/home/flash-server/.logs/cron_invoices.log"
+        "schedule": "Daily at 02:00 AM",
+        "path": os.path.join(MODULES_DIR, "InvoiceGenerator", "logs", "cron.log")
     }
 ]
 
