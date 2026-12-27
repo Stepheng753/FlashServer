@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import '../../styles/shared.css';
-import './tutoring.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './tutoring.css?inline';
 import { TopNav } from '../../components/TopNav';
 import { apiFetch } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -54,7 +55,8 @@ const EMAIL_BADGES: Record<string, [string, string]> = {
 };
 
 export default function TutoringPage() {
-  usePageTitle('Crossroads Tutoring — Billing & Operations Console');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - Tutoring');
   const [status, setStatus] = useState<Status | null>(null);
   const [logs, setLogs] = useState('Loading text message audit logs...');
   const [calculating, setCalculating] = useState(false);

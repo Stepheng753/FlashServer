@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import '../../styles/shared.css';
-import './invoices.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './invoices.css?inline';
 import { TopNav } from '../../components/TopNav';
 import { apiFetch, jsonInit, navigation } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -53,7 +54,8 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export default function InvoicesPage() {
-  usePageTitle('Invoices - Flash Server Backend & Services');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - Invoices');
   const [toasts, notify] = useToasts();
   const [tab, setTab] = useState<Tab>('tab-history');
   const [senders, setSenders] = useState<Sender[]>([]);

@@ -1,5 +1,6 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useEffect, useState } from 'react';
-import './preview.css';
+import pageCss from './preview.css?inline';
 import { apiFetch } from '../../lib/api';
 import { formatPhone } from '../../lib/format';
 import { applyTheme } from '../../lib/theme';
@@ -153,7 +154,8 @@ export function InvoiceSheet({ invoice }: { invoice: PrintableInvoice }) {
 export default function PreviewPage({ invoiceId }: { invoiceId?: number }) {
   const [invoice, setInvoice] = useState<PrintableInvoice | null>(null);
   const [error, setError] = useState('');
-  usePageTitle(invoice ? `${invoice.invoice_number} - ${invoice.client_name_snapshot}` : 'Invoice');
+  usePageStyles(pageCss);
+  usePageTitle(invoice ? `Flash Server - ${invoice.invoice_number} - ${invoice.client_name_snapshot}` : 'Flash Server - Invoice');
 
   useEffect(() => {
     applyTheme('light');

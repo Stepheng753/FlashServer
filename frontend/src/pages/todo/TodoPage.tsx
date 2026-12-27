@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import '../../styles/shared.css';
-import './todo.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './todo.css?inline';
 import { TopNav } from '../../components/TopNav';
 import { apiFetch, jsonInit } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -30,7 +31,8 @@ const BOX = (
 );
 
 export default function TodoPage() {
-  usePageTitle('To-Do Board - Flash Server Backend & Services');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - To-Do');
   const [view, setView] = useState<View>('active');
   const [categories, setCategories] = useState<Category[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);

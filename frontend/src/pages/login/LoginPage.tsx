@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useState, type FormEvent } from 'react';
-import '../../styles/shared.css';
-import './login.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './login.css?inline';
 import { jsonInit, navigation } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -11,7 +12,8 @@ export function safeNext(search: string): string {
 }
 
 export default function LoginPage() {
-  usePageTitle('Sign in - Flash Server');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - Sign In');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

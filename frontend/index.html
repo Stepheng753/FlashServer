@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flash Server</title>
+    <script>
+      var t = localStorage.getItem('theme');
+      var dark = !/^\/(privacy|invoices\/)/.test(location.pathname) &&
+        (t ? t === 'dark' : !/^\/(todo)?$/.test(location.pathname) && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.style.background = '#171717';
+    </script>
     <link rel="icon" type="image/png" href="/static/flash.png" />
     <link rel="shortcut icon" type="image/png" href="/static/flash.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

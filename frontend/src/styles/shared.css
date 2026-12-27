@@ -774,3 +774,24 @@ h6 {
   background: rgba(107, 163, 214, 0.22);
   color: #8bbbe5;
 }
+
+/* Footer links under every app page */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  padding: 28px 16px 24px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.site-footer a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--primary-blue);
+}

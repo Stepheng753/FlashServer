@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import '../../styles/shared.css';
-import './finance.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './finance.css?inline';
 import { TopNav } from '../../components/TopNav';
 import { apiFetch } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -16,7 +17,8 @@ import type { Account, Budget, Summary, ToastType } from './types';
 interface Toast { id: number; message: string; type: ToastType; leaving: boolean }
 
 export default function FinancePage() {
-  usePageTitle('Financial Dashboard - Flash Server Backend & Services');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - Finance');
   const [summary, setSummary] = useState<Summary | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [budget, setBudget] = useState<Budget | null>(null);

@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
@@ -13,6 +15,14 @@ from .routers import auth as auth_router
 from .routers import finance, invoices, monitor, todo, tutoring
 
 logger = logging.getLogger("flashserver")
+
+# Follows the site's theme choice. Inverting keeps Swagger itself untouched.
+DOCS_DARK = """<style>html.dark{filter:invert(.9) hue-rotate(180deg);background:#fff}</style>
+<script>
+var t = localStorage.getItem('theme');
+if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+</script>
+"""
 
 
 @asynccontextmanager
@@ -24,7 +34,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="Flash Server API", version="2.0.0", lifespan=lifespan, redirect_slashes=False,
-        docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None, swagger_ui_oauth2_redirect_url=None,
+        docs_url=None, openapi_url="/api/openapi.json", redoc_url=None, swagger_ui_oauth2_redirect_url=None,
     )
 
     @app.middleware("http")
@@ -49,6 +59,13 @@ def create_app() -> FastAPI:
     def health():
         """Public liveness check (no auth, no data)."""
         return {"status": "ok"}
+
+    @app.get("/api/docs", include_in_schema=False)
+    def docs():
+        page = get_swagger_ui_html(
+            openapi_url="/api/openapi.json", title="Flash Server - API Docs", swagger_favicon_url="/static/flash.png",
+        ).body.decode()
+        return HTMLResponse(page.replace("</head>", DOCS_DARK + "</head>"))
 
     for module in (auth_router, todo, invoices, finance, tutoring, monitor):
         app.include_router(module.router)

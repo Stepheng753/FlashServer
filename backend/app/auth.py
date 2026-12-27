@@ -71,7 +71,14 @@ def basic_user(header: str | None) -> str | None:
 
 
 def current_user(request: Request) -> str | None:
-    return session_user(request.cookies.get(SESSION_COOKIE)) or basic_user(request.headers.get("authorization"))
+    user = session_user(request.cookies.get(SESSION_COOKIE))
+    if user:
+        return user
+    # Basic is for scripts (cron). Browsers remember it and keep sending it after "Log out", so ignore
+    # it from them: every current browser marks its requests with Sec-Fetch-* headers.
+    if "sec-fetch-mode" in request.headers or "sec-fetch-site" in request.headers:
+        return None
+    return basic_user(request.headers.get("authorization"))
 
 
 def is_cross_site(request: Request) -> bool:

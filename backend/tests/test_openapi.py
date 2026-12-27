@@ -53,3 +53,11 @@ def test_docs_require_login():
     redirect = anonymous.get("/api/docs", headers={"Accept": "text/html"})
     assert redirect.status_code == 302 and redirect.headers["location"].startswith("/login")
     assert Client().get("/api/docs").status_code == 200
+
+
+def test_browser_cached_basic_auth_does_not_sign_in():
+    """After "Log out" a browser can still send the old Basic header; only scripts may use it."""
+    script = Client()
+    assert script.get("/api/auth/me").status_code == 200
+    assert script.get("/api/auth/me", headers={"Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin"}).status_code == 401
+    assert script.get("/api/auth/me", headers={"Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "none"}).status_code == 401

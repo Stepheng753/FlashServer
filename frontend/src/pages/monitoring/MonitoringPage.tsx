@@ -1,6 +1,7 @@
+import { usePageStyles } from '../../lib/usePageStyles';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import '../../styles/shared.css';
-import './monitoring.css';
+import sharedCss from '../../styles/shared.css?inline';
+import pageCss from './monitoring.css?inline';
 import { TopNav } from '../../components/TopNav';
 import { apiFetch } from '../../lib/api';
 import { formatBytes } from '../../lib/format';
@@ -59,7 +60,8 @@ function Gauge({ label, value, percent, fill, children }: { label: string; value
 }
 
 export default function MonitoringPage() {
-  usePageTitle('Flash Server - System Health & Operational Telemetry');
+  usePageStyles(sharedCss, pageCss);
+  usePageTitle('Flash Server - System Monitor');
   const [sort, setSort] = useState<'ram' | 'cpu'>('ram');
   const [system, setSystem] = useState<SystemData | null>(null);
   const [audited, setAudited] = useState('--:--:-- --');

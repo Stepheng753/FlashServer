@@ -4,13 +4,12 @@ import { useTheme } from '../lib/theme';
 
 export type NavPage = 'todo' | 'monitoring' | 'tutoring' | 'invoices' | 'finance';
 
-const LINKS: { page: NavPage | 'docs'; href: string; label: string; title: string }[] = [
+const LINKS: { page: NavPage; href: string; label: string; title: string }[] = [
   { page: 'todo', href: '/todo', label: 'To Do', title: 'Crossroads To-Do Board' },
   { page: 'monitoring', href: '/monitoring', label: 'System Monitor', title: 'Flash Server Monitoring' },
   { page: 'tutoring', href: '/tutoring', label: 'Tutoring Calc', title: 'Open Tutoring Calculator Console' },
   { page: 'invoices', href: '/invoices', label: 'Invoices', title: 'Invoice Generator & History' },
   { page: 'finance', href: '/finance', label: 'Finance', title: 'Financial Dashboard & SimpleFIN' },
-  { page: 'docs', href: '/api/docs', label: 'Docs', title: 'View Swagger API Documentation' },
 ];
 
 export function NavButtons({ active }: { active: NavPage }) {

@@ -1,9 +1,11 @@
-import './privacy.css';
+import { usePageStyles } from '../../lib/usePageStyles';
+import pageCss from './privacy.css?inline';
 import { usePageTitle } from '../../lib/usePageTitle';
 
 /** Public: linked from the Google OAuth consent screen. */
 export default function PrivacyPage() {
-  usePageTitle('Privacy Policy — Crossroads Tutoring');
+  usePageStyles(pageCss);
+  usePageTitle('Flash Server - Privacy Policy');
   return (
     <div className="page-wrapper">
       <div className="container">
