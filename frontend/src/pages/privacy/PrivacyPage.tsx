@@ -1,4 +1,3 @@
-import '../../styles/shared.css';
 import './privacy.css';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -90,7 +89,7 @@ export default function PrivacyPage() {
               <span>🔒 Google API Services User Data Policy Compliance</span>
             </div>
             <p className="callout-content">
-              The Crossroads Tutoring application's use and transfer of information received from Google APIs to any other app will adhere to the
+              The Crossroads Tutoring application's use and transfer of information received from Google APIs to any other app will adhere to the{' '}
               <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
               including the <strong>Limited Use</strong> requirements.
             </p>
