@@ -127,3 +127,8 @@ def test_token_pickle_converts_to_json(tmp_path):
     cli.convert_token(str(path))
     stored = credentials.load("google_token")
     assert (stored["token"], stored["refresh_token"]) == ("t", "r")
+
+
+@pytest.mark.parametrize("host", ["testserver/api/health?", "testserver/x#", "testserver?"])
+def test_a_crafted_host_header_cannot_skip_authentication(host):
+    assert browser().get("/api/finance/summary", headers={"Host": host}).status_code == 401

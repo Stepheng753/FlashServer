@@ -88,7 +88,8 @@ def error(message: str, status: int) -> JSONResponse:
 
 def guard(request: Request) -> Response | None:
     """Returns the response that rejects a request, or None to let it through."""
-    path = request.url.path
+    # The routed path, not request.url.path, which is rebuilt using the client's Host header
+    path = request.scope["path"]
     if not path.startswith("/api/"):
         return None
     if request.method not in SAFE_METHODS and is_cross_site(request):

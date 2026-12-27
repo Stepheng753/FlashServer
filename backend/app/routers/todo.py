@@ -65,6 +65,43 @@ def api_add_category(data: dict = Depends(any_body)):
         return reply({"error": str(e)}, 500)
 
 
+@router.get("/categories/archived-summary")
+def api_archived_categories_summary():
+    """Returns all archived categories with their archived tasks."""
+    try:
+        archived = get_archived_categories_with_tasks()
+        return reply({"archived_categories": archived})
+    except Exception as e:
+        return reply({"error": str(e)}, 500)
+
+
+@router.post("/categories/reorder")
+def api_reorder_categories(data: dict = Depends(any_body)):
+    """Saves the order of categories. Body: {"names": ["Work", "Home", ...]}."""
+    names = data.get("names")
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        return reply({"error": "names list expected."}, 400)
+    reorder_categories(names)
+    return reply({"success": True})
+
+
+@router.patch("/categories/status")
+@router.put("/categories/status")
+@router.post("/categories/status")
+def api_update_category_status(data: dict = Depends(any_body)):
+    """Updates the status text for a specific category."""
+    category = data.get("category", "").strip()
+    status = data.get("status", "").strip()
+    if not category:
+        return reply({"error": "Category name is required."}, 400)
+
+    try:
+        updated_cat = set_category_status(category=category, status=status)
+        return reply({"success": True, "category": updated_cat})
+    except Exception as e:
+        return reply({"error": str(e)}, 500)
+
+
 @router.patch("/categories/{category_id:int}")
 @router.put("/categories/{category_id:int}")
 def api_update_category(category_id: int, data: dict = Depends(any_body)):
@@ -125,33 +162,6 @@ def api_restore_category(category_id: int, data: dict = Depends(any_body)):
         if not category:
             return reply({"error": "Category not found."}, 404)
         return reply({"success": True, "category": category})
-    except Exception as e:
-        return reply({"error": str(e)}, 500)
-
-
-@router.get("/categories/archived-summary")
-def api_archived_categories_summary():
-    """Returns all archived categories with their archived tasks."""
-    try:
-        archived = get_archived_categories_with_tasks()
-        return reply({"archived_categories": archived})
-    except Exception as e:
-        return reply({"error": str(e)}, 500)
-
-
-@router.patch("/categories/status")
-@router.put("/categories/status")
-@router.post("/categories/status")
-def api_update_category_status(data: dict = Depends(any_body)):
-    """Updates the status text for a specific category."""
-    category = data.get("category", "").strip()
-    status = data.get("status", "").strip()
-    if not category:
-        return reply({"error": "Category name is required."}, 400)
-
-    try:
-        updated_cat = set_category_status(category=category, status=status)
-        return reply({"success": True, "category": updated_cat})
     except Exception as e:
         return reply({"error": str(e)}, 500)
 
@@ -263,16 +273,6 @@ def api_restore_item(item_id: int):
     if not task:
         return reply({"error": "Task not found."}, 404)
     return reply({"success": True, "task": task})
-
-
-@router.post("/categories/reorder")
-def api_reorder_categories(data: dict = Depends(any_body)):
-    """Saves the order of categories. Body: {"names": ["Work", "Home", ...]}."""
-    names = data.get("names")
-    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
-        return reply({"error": "names list expected."}, 400)
-    reorder_categories(names)
-    return reply({"success": True})
 
 
 @router.post("/reorder")

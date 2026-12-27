@@ -227,6 +227,7 @@ export default function TodoPage() {
   };
 
   const categoryDragStart = (e: DragEvent<HTMLDivElement>, name: string) => {
+    draggedTask.current = null; // a task drag cancelled after changing column may never report its end
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', `category:${name}`);
     e.dataTransfer.setData('application/x-category', name);
