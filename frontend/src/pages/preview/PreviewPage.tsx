@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './preview.css';
 import { apiFetch } from '../../lib/api';
+import { formatPhone } from '../../lib/format';
 import { applyTheme } from '../../lib/theme';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -22,12 +23,6 @@ export interface PrintableInvoice {
   total_amount: number;
   payment_instructions?: string;
   notes?: string;
-}
-
-export function formatPhone(phone: string): string {
-  let digits = phone.replace(/\D/g, '');
-  if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
-  return digits.length === 10 ? `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : phone.trim();
 }
 
 const money = (n: number) => `$${(n || 0).toFixed(2)}`;
