@@ -256,7 +256,8 @@ def get_network_ips() -> tuple[str, str]:
     except Exception:
         pass
 
-    return lan_ip, tailscale_ip
+    # In a container these are the container's own addresses, so compose passes the host's in.
+    return os.environ.get("LAN_IP", lan_ip), os.environ.get("TAILSCALE_IP", tailscale_ip)
 
 
 def get_os_info() -> str:

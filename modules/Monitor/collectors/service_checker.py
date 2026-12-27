@@ -1,4 +1,5 @@
 import os
+import json
 import time
 import socket
 import datetime
@@ -105,6 +106,23 @@ def check_single_service(svc: dict) -> dict:
         except Exception:
             note = f"Nginx site {host} unreachable"
 
+    elif check_type == "docker" and svc.get("container") and os.environ.get("DOCKER_HOST"):
+        # Inside a container there is no docker CLI: ask the read-only socket proxy instead.
+        api = os.environ["DOCKER_HOST"].replace("tcp://", "http://", 1)
+        try:
+            with urllib.request.urlopen(f"{api}/containers/{svc['container']}/json", timeout=0.5) as response:
+                state = json.load(response)["State"]
+            latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
+            health = state.get("Health", {}).get("Status", "")
+            if state.get("Status") == "running" and health in ("", "healthy"):
+                status = "online"
+                status_class = "badge-healthy"
+                note = f"Container running{' (healthy)' if health else ''} ({latency_ms}ms)"
+            else:
+                note = f"Container {state.get('Status')}{f', {health}' if health else ''}"
+        except Exception:
+            note = f"Container {svc['container']} not found / no docker access"
+
     elif check_type == "docker" and svc.get("container"):
         # For containers whose ports are not published on the host: ask Docker for state + health.
         import shutil
@@ -139,7 +157,7 @@ def check_single_service(svc: dict) -> dict:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             s.settimeout(0.5)
-            res = s.connect_ex(('127.0.0.1', port))
+            res = s.connect_ex((svc.get('host', '127.0.0.1'), port))
             s.close()
             latency_ms = round((time.perf_counter() - start_t) * 1000, 1)
             if res == 0:

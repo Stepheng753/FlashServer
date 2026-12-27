@@ -1,0 +1,48 @@
+name: backend
+
+services:
+  api:
+    build: .
+    container_name: backend-api
+    hostname: flash-server
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      TZ: America/Los_Angeles
+      DOCKER_HOST: tcp://socket-proxy:2375
+      LAN_IP: 192.168.68.55
+      TAILSCALE_IP: 100.66.69.41
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./modules/TutoringCalculator/keys:/app/modules/TutoringCalculator/keys
+      - ./modules/TutoringCalculator/logs:/app/modules/TutoringCalculator/logs
+      # read-only views for the Monitor page
+      - /home/flash-server/.logs:/home/flash-server/.logs:ro
+      - /etc/os-release:/etc/os-release:ro
+      - type: bind
+        source: /media/NetworkShare
+        target: /media/NetworkShare
+        read_only: true
+        bind:
+          propagation: rslave
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.backend.rule=Host(`dev.stepheng753.com`)
+      - traefik.http.routers.backend.entrypoints=websecure
+      - traefik.http.services.backend.loadbalancer.server.port=5000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 30s
+      start_period: 40s
+      start_interval: 2s
+    networks: [proxy, socket]
+
+networks:
+  proxy:
+    external: true
+  socket:
+    external: true

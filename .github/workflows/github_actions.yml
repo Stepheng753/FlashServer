@@ -24,27 +24,9 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: flash-server
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script_stop: true
           script: |
-            cd Development/BackendServer/
-            echo "Pulling latest code..."
-            git pull origin main
-
-            echo "Installing Python dependencies in virtualenv..."
-            /home/flash-server/Development/BackendServer/.venv/bin/pip install --upgrade pip
-            /home/flash-server/Development/BackendServer/.venv/bin/pip install -r requirements.txt
-
-            echo "Reloading systemd daemon..."
-            /home/flash-server/Services/restart_daemon.sh
-
-            echo "Restarting Gunicorn service..."
-            /home/flash-server/Services/Gunicorn/restart_gunicorn_service.sh
-
-            echo "Verifying backend service health..."
-            sleep 3
-            if systemctl is-active --quiet dev_stepheng753_com_api.service; then
-              echo "SUCCESS: dev_stepheng753_com_api.service is active and healthy."
-            else
-              echo "ERROR: dev_stepheng753_com_api.service failed to restart!" >&2
-              systemctl status dev_stepheng753_com_api.service --no-pager
-              exit 1
-            fi
+            cd /home/flash-server/Development/BackendServer
+            git checkout -q main
+            git pull --ff-only origin main
+            docker compose up -d --build --wait

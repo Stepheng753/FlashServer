@@ -14,138 +14,118 @@ DISK_CRITICAL_THRESHOLD = 95.0  # Percentage
 CPU_TEMP_WARNING = 80.0         # Celsius
 RAM_WARNING_THRESHOLD = 90.0    # Percentage
 
+# Checks use container names on the shared Docker network; host.docker.internal is the server itself.
 SERVICES_MATRIX = [
+    {
+        "id": "traefik",
+        "name": "Traefik Reverse Proxy",
+        "type": "Docker",
+        "port": None,
+        "check_type": "docker",
+        "container": "traefik",
+        "description": "HTTPS termination and routing"
+    },
     {
         "id": "immich",
         "name": "Immich Photos & Media",
         "type": "Docker",
         "port": 2283,
-        "check_url": "http://127.0.0.1:2283/api/server/ping",
+        "check_url": "http://immich_server:2283/api/server/ping",
         "public_url": "https://pics.stepheng753.com",
-        "description": "Immich mobile photo & video auto-backup server"
+        "description": "Immich photo and video backup server"
     },
     {
         "id": "jellyfin",
         "name": "Jellyfin Media Server",
-        "type": "Systemd",
+        "type": "Docker",
         "port": 8096,
-        "check_url": "http://127.0.0.1:8096/System/Info/Public",
+        "check_url": "http://jellyfin:8096/System/Info/Public",
         "public_url": "https://vids.stepheng753.com",
-        "description": "Hardware-accelerated movie & TV streaming server"
+        "description": "Movie and TV streaming server"
     },
     {
         "id": "qbittorrent",
         "name": "qBittorrent Client",
         "type": "Docker (Gluetun)",
         "port": 9090,
-        "check_url": "http://127.0.0.1:9090",
+        "check_url": "http://host.docker.internal:9090",
         "public_url": "http://192.168.68.55:9090",
-        "description": "Torrent download client routed via VPN container"
+        "description": "Torrent client routed through the VPN container"
     },
     {
         "id": "gluetun",
         "name": "Gluetun VPN Tunnel",
         "type": "Docker",
-        "port": 8000,
+        "port": None,
         "check_type": "docker",
         "container": "gluetun",
-        "public_url": "http://127.0.0.1:8000",
-        "description": "Surfshark OpenVPN network bridge for P2P security"
-    },
-    {
-        "id": "n8n",
-        "name": "n8n Workflow Engine",
-        "type": "Docker",
-        "port": 5678,
-        "check_url": "http://127.0.0.1:5678/healthz",
-        "public_url": "https://n8n.stepheng753.com",
-        "description": "Visual automated webhook & integration pipeline"
-    },
-    {
-        "id": "postgres",
-        "name": "PostgreSQL 16 DB",
-        "type": "Docker",
-        "port": 5432,
-        "check_type": "tcp",
-        "public_url": "localhost:5432",
-        "description": "Primary relational database instance (flash-server DB)"
+        "description": "Surfshark OpenVPN tunnel for torrents"
     },
     {
         "id": "aiu",
         "name": "AIU Voice & Chat Platform",
-        "type": "PM2 (Node.js)",
+        "type": "Docker",
         "port": 3000,
-        "check_url": "http://127.0.0.1:3000",
+        "check_url": "http://aiu-api:3000",
         "public_url": "https://AIU.stepheng753.com",
-        "description": "Real-time voice and chat platform backend"
+        "description": "Real-time voice and chat backend"
     },
     {
         "id": "backend",
         "name": "BackendServer & Calculator",
-        "type": "Gunicorn / Systemd",
+        "type": "Docker",
         "port": 5000,
-        "check_type": "unix",
-        "socket_path": "/tmp/dev_stepheng753_com_api.sock",
-        "check_path": "/health",
+        "check_url": "http://127.0.0.1:5000/health",
         "public_url": "https://dev.stepheng753.com",
-        "description": "Tutoring billing API, Google Sheets sync, & Twilio dispatcher"
+        "description": "Tutoring billing API, Google Sheets sync and Twilio dispatcher"
     },
     {
         "id": "fablefest",
         "name": "FableFest API",
-        "type": "Systemd (FastAPI)",
+        "type": "Docker",
         "port": 8000,
-        "check_url": "http://127.0.0.1:8000/",
+        "check_url": "http://fablefest-api:8000/api/health",
         "public_url": "https://fablefest.stepheng753.com",
-        "description": "FableFest FastAPI/uvicorn backend + static frontend"
+        "description": "FableFest FastAPI backend"
     },
     {
         "id": "snfclinic",
         "name": "SNF Clinic",
-        "type": "Systemd (FastAPI)",
-        "port": 8010,
-        "check_url": "http://127.0.0.1:8010/api/health",
+        "type": "Docker",
+        "port": 8000,
+        "check_url": "http://snfclinic-api:8000/api/health",
         "public_url": "https://snfclinic.stepheng753.com",
-        "description": "SNF Clinic FastAPI backend + static frontend"
+        "description": "SNF Clinic FastAPI backend"
     },
     {
         "id": "lms",
         "name": "Crossroads LMS",
-        "type": "Nginx (static)",
-        "port": 443,
-        "check_type": "nginx_site",
-        "host": "lms.crossroadstutoring.com",
-        "public_url": "https://lms.crossroadstutoring.com",
-        "description": "Crossroads Tutoring learning management site"
+        "type": "Docker",
+        "port": None,
+        "check_type": "docker",
+        "container": "lms-web",
+        "description": "Crossroads Tutoring learning site",
+        "public_url": "https://lms.crossroadstutoring.com"
     },
     {
         "id": "madisonlegal",
         "name": "Madison Legal",
-        "type": "Nginx (static)",
-        "port": 443,
-        "check_type": "nginx_site",
-        "host": "madisonlegal.ai",
-        "public_url": "https://madisonlegal.ai",
-        "description": "madisonlegal.ai marketing site"
+        "type": "Docker",
+        "port": None,
+        "check_type": "docker",
+        "container": "madisonlegal-web",
+        "description": "madisonlegal.ai marketing site",
+        "public_url": "https://madisonlegal.ai"
     },
     {
         "id": "thanh",
         "name": "Thanh Portfolio",
-        "type": "Nginx (static)",
-        "port": 443,
-        "check_type": "nginx_site",
-        "host": "thanh.stepheng753.com",
-        "public_url": "https://thanh.stepheng753.com",
-        "description": "Thanh portfolio site"
-    },
-    {
-        "id": "nginx",
-        "name": "Nginx Reverse Proxy",
-        "type": "Systemd",
-        "port": 80,
-        "check_type": "tcp",
-        "public_url": "https://dev.stepheng753.com",
-        "description": "Edge HTTPS reverse proxy & SSL termination engine"
+        "type": "Docker",
+        "port": None,
+        "check_type": "docker",
+        "container": "thanh-web",
+        "description": "Thanh portfolio site",
+        "public_url": "https://thanh.stepheng753.com"
     },
     {
         "id": "samba",
@@ -153,16 +133,18 @@ SERVICES_MATRIX = [
         "type": "Systemd",
         "port": 445,
         "check_type": "tcp",
+        "host": "host.docker.internal",
         "public_url": "smb://192.168.68.55/NetworkShare",
-        "description": "LAN Windows file sharing for /media/NetworkShare"
+        "description": "LAN file sharing for /media/NetworkShare"
     },
     {
         "id": "tailscale",
         "name": "Tailscale Mesh VPN",
         "type": "Systemd",
-        "port": None,
-        "check_type": "tailscale",
-        "ip": "100.66.69.41",
+        "port": 22,
+        "check_type": "tcp",
+        "host": "100.66.69.41",
+        "public_url": "",
         "description": "Encrypted peer-to-peer overlay network"
     }
 ]

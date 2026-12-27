@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+**/__pycache__
+**/.env*
+**/*.db*
+data
+config/*
+!config/*.template.json
+modules/TutoringCalculator/keys
+**/logs
+**/token.pickle
+**/*credentials.json
