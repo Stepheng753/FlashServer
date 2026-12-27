@@ -1,6 +1,23 @@
-# Monitoring Telemetry Architecture & Mechanics
+# System monitor
 
-This document provides deep technical specifications for the non-blocking hardware collection, memory metrics, and process iteration engines in the `Monitor` module.
+Code: `backend/app/routers/monitor.py`, `backend/app/services/monitor/`, `frontend/src/pages/monitoring/`. The page refreshes every 10 seconds. The API container uses the host PID namespace so it lists the server's processes.
+
+## Service matrix
+
+Defined in `backend/app/services/monitor/config.py`. Checks use container names on the shared `proxy` network; `host.docker.internal` is the server itself. Each check has a 0.5 s timeout and they run concurrently.
+
+| Service | Check |
+| :--- | :--- |
+| Traefik, Gluetun, AIU web, LMS, Madison Legal, Thanh Portfolio | Docker state and health through the socket proxy |
+| Immich | `immich_server:2283/api/server/ping` |
+| Jellyfin | `jellyfin:8096/System/Info/Public` |
+| qBittorrent | `host.docker.internal:9090` |
+| AIU API | `aiu-api:3000/api/health` |
+| FlashServer API / web | `127.0.0.1:5000/api/health`, `flashserver-web:80` |
+| FableFest, SNF Clinic | `<name>-api:8000/api/health` |
+| Samba, Tailscale | TCP port |
+
+The diagnostics audit also reports whether the logs written by `scripts/cron.sh` exist and when they last changed (`backend/data/logs/tutoring.log`, `invoices.log`).
 
 ---
 
@@ -21,7 +38,7 @@ A core requirement for the monitoring engine is that **collecting telemetry must
 
 ## 2. Hardware Telemetry Collectors
 
-Implementation: [modules/Monitor/collectors/system_collector.py](../../modules/Monitor/collectors/system_collector.py)
+Implementation: `backend/app/services/monitor/system.py`
 
 ### 2.1. CPU & Thermal Profile
 * **Core Count**:
@@ -57,7 +74,7 @@ Implementation: [modules/Monitor/collectors/system_collector.py](../../modules/M
 
 ## 3. Live Process Iteration & Sorting
 
-Implementation: [modules/Monitor/collectors/process_collector.py](../../modules/Monitor/collectors/process_collector.py)
+Implementation: `backend/app/services/monitor/processes.py`
 
 * **Process Enumeration**:
   * Uses `psutil.process_iter(['pid', 'name', 'username', 'memory_info', 'memory_percent', 'cpu_percent', 'cmdline'])`.

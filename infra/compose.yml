@@ -1,9 +1,11 @@
-name: backend
+name: flashserver
 
 services:
   api:
-    build: .
-    container_name: backend-api
+    build:
+      context: ..
+      dockerfile: infra/api.Dockerfile
+    container_name: flashserver-api
     hostname: flash-server
     restart: unless-stopped
     user: "1000:1000"
@@ -17,12 +19,8 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:
-      - ./config:/app/config
-      - ./data:/app/data
-      - ./modules/TutoringCalculator/keys:/app/modules/TutoringCalculator/keys
-      - ./modules/TutoringCalculator/logs:/app/modules/TutoringCalculator/logs
-      # read-only views for the Monitor page
-      - ./modules/InvoiceGenerator/logs:/app/modules/InvoiceGenerator/logs:ro
+      - ../config:/app/config
+      - ../backend/data:/app/backend/data
       - /etc/passwd:/etc/passwd:ro # process owner names
       - /etc/os-release:/etc/os-release:ro
       - type: bind
@@ -32,16 +30,36 @@ services:
         bind:
           propagation: rslave
     labels:
+      - dev.dozzle.group=flash-server
       - traefik.enable=true
-      - traefik.http.routers.backend.rule=Host(`dev.stepheng753.com`)
-      - traefik.http.routers.backend.entrypoints=websecure
-      - traefik.http.services.backend.loadbalancer.server.port=5000
+      - traefik.http.routers.flashserver-api.rule=Host(`dev.stepheng753.com`) && PathPrefix(`/api`)
+      - traefik.http.routers.flashserver-api.entrypoints=websecure
+      - traefik.http.services.flashserver-api.loadbalancer.server.port=5000
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/api/health')"]
       interval: 30s
       start_period: 40s
       start_interval: 2s
     networks: [proxy, socket]
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+    container_name: flashserver-web
+    restart: unless-stopped
+    labels:
+      - dev.dozzle.group=flash-server
+      - traefik.enable=true
+      - traefik.http.routers.flashserver-web.rule=Host(`dev.stepheng753.com`)
+      - traefik.http.routers.flashserver-web.entrypoints=websecure
+      - traefik.http.services.flashserver-web.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/index.html"]
+      interval: 30s
+      start_period: 20s
+      start_interval: 2s
+    networks: [proxy]
 
 networks:
   proxy:

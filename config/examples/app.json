@@ -1,0 +1,11 @@
+{
+  "GOOGLE_CALENDAR_ID": "your_calendar_id@group.calendar.google.com",
+  "PAY_PARENT_FOLDER_ID": "your_parent_drive_folder_id",
+  "TEMPLATE_SHEET_ID": "your_master_template_sheet_id",
+  "NOTIFICATION_EMAIL": "you@example.com",
+  "APP_HOST": "https://dev.example.com",
+  "HOURS_CALENDARS": [
+    { "name": "A", "calendar_id": "a@group.calendar.google.com", "color": "#55b080" },
+    { "name": "B", "calendar_id": "b@group.calendar.google.com", "color": "#a479b1" }
+  ]
+}

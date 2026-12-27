@@ -1,0 +1,8 @@
+{
+  "token": "written-by-the-oauth-login",
+  "refresh_token": "written-by-the-oauth-login",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "client_id": "000000000000-example.apps.googleusercontent.com",
+  "client_secret": "your_client_secret",
+  "expiry": "2030-01-01T00:00:00Z"
+}

@@ -1,0 +1,13 @@
+{
+  "web": {
+    "client_id": "000000000000-example.apps.googleusercontent.com",
+    "project_id": "your-project-id",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "client_secret": "your_client_secret",
+    "redirect_uris": [
+      "https://dev.stepheng753.com/api/tutoring/oauth/callback",
+      "http://localhost:5000/api/tutoring/oauth/callback"
+    ]
+  }
+}

@@ -36,5 +36,3 @@ node_modules/
 frontend/dist/
 *.tsbuildinfo
 
-# Local file from the old server setup docs
-setup.conf

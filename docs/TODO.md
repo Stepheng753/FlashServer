@@ -1,17 +1,8 @@
-# ToDo Architecture
+# To-Do Board
 
-Source: [modules/ToDo/](../../modules/ToDo/). Overview and endpoint list: [module README](../../modules/ToDo/README.md).
+Code: `backend/app/routers/todo.py`, `backend/app/services/todo/`, `frontend/src/pages/todo/`. Endpoints are listed at `/api/docs`.
 
-| File | Responsibility |
-| :--- | :--- |
-| `config.py` | `data/tasks.db` path, timezone (`America/Los_Angeles`), `DEFAULT_CATEGORIES` fallback. |
-| `db.py` | Schema, migrations, category and task operations. |
-| `routes.py` | `todo_bp` blueprint. Calls `init_db()` at import time. |
-| `todo.html` | Board UI with drag-and-drop. |
-
----
-
-## 1. Data model (`data/tasks.db`)
+## 1. Data model (`backend/data/tasks.db`)
 
 * **`categories`**: `name` (unique, case-insensitive), `color` (hex), `status` (`active` / `archived`), `custom_status` (free text shown on the card), `display_order`.
 * **`tasks`**: `category` (the category *name*), `text`, `completed`, `status` (`active` / `archived`), `display_order`, `day_tag`, `size_tag`, and the `completed_at`, `archived_at`, `created_at` timestamps.

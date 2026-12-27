@@ -1,0 +1,6 @@
+{
+  "account_sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "api_key_sid": "SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "api_secret": "your_twilio_api_secret",
+  "from_number": "+10000000000"
+}
