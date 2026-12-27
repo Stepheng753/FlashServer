@@ -1,8 +1,9 @@
 import { useInsertionEffect } from 'react';
+import mobileCss from '../styles/mobile.css?inline';
 
 /** Only the current page's stylesheets apply: they share selectors such as `body` and `.data-table`. */
 export function usePageStyles(...sheets: string[]): void {
-  const css = sheets.join('\n');
+  const css = [...sheets, mobileCss].join('\n');
   useInsertionEffect(() => {
     let tag = document.getElementById('page-styles');
     if (!tag) {

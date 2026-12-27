@@ -1,0 +1,360 @@
+/* Phone layout. Loaded after each page's stylesheet, so these win without !important wars. */
+
+/* Touch screens: no hover to reveal things, and iOS zooms into inputs smaller than 16px */
+@media (hover: none) {
+  .task-actions,
+  .task-btn,
+  .cat-actions,
+  .budget-item-actions {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-btn:hover {
+    transform: none;
+  }
+}
+
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-top: 12px;
+  }
+
+  body .app-main {
+    padding: 0 12px;
+  }
+
+  /* Top bar: brand with the icons beside it, tabs in one swipeable row */
+  body .top-nav {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  body .top-nav .brand-left {
+    padding-right: 84px;
+  }
+
+  body .top-nav .brand-subtitle {
+    display: none;
+  }
+
+  body .top-nav .nav-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+
+  body .top-nav .nav-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  body .top-nav .nav-btn {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 9px 13px !important;
+  }
+
+  body .nav-utilities {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Title card: title, short description, then its buttons */
+  .page-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    height: auto;
+    margin-bottom: 14px;
+    padding: 14px;
+  }
+
+  .page-head-icon {
+    display: none;
+  }
+
+  .page-head-title {
+    gap: 8px;
+  }
+
+  .page-head-title h1 {
+    font-size: 1.15rem;
+  }
+
+  .page-head-description {
+    font-size: 0.82rem;
+  }
+
+  .page-head .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto;
+  }
+
+  .page-head .header-right,
+  .page-head .drive-workspace-panel {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* To-Do columns are only as tall as their tasks */
+  .category-box {
+    height: auto;
+  }
+
+  .task-list {
+    max-height: 60vh;
+  }
+
+  /* Sub-tabs swipe instead of wrapping */
+  .main-tabs-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .main-tabs-bar .tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Notices go to the top, clear of the buttons at the bottom of dialogs */
+  .toast {
+    top: 12px;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  /* New invoice: one column, and each line item becomes a small card */
+  body .builder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .builder-grid > * {
+    min-width: 0;
+  }
+
+  .form-row-2,
+  .form-row-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #tab-builder .form-card {
+    padding: 14px;
+  }
+
+  .builder-items-table,
+  .builder-items-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .builder-items-table thead {
+    display: none;
+  }
+
+  .builder-items-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .builder-items-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .builder-items-table td input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .builder-items-table td:nth-child(1) { grid-column: 1 / -1; }
+  .builder-items-table td:nth-child(2)::before { content: 'Qty / Hrs'; }
+  .builder-items-table td:nth-child(3)::before { content: 'Rate ($)'; }
+  .builder-items-table td:nth-child(2)::before,
+  .builder-items-table td:nth-child(3)::before { display: block; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px; }
+  .builder-items-table td:nth-child(4) { grid-column: 1 / 3; text-align: left !important; }
+  .builder-items-table td:nth-child(4)::before { content: 'Amount: '; color: var(--text-muted); }
+  .builder-items-table td[colspan] { grid-column: 1 / -1; }
+
+  /* Invoice history: one card per invoice, so status and actions stay on screen */
+  #tab-history .table-card {
+    overflow: visible;
+  }
+
+  #tab-history .data-table,
+  #tab-history .data-table tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  #tab-history .data-table thead {
+    display: none;
+  }
+
+  #tab-history .data-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'number status' 'client total' 'date actions';
+    align-items: center;
+    gap: 2px 10px;
+    padding: 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  #tab-history .data-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+
+  #tab-history .data-table td:nth-child(1) { grid-area: number; }
+  #tab-history .data-table td:nth-child(3) { grid-area: client; }
+  #tab-history .data-table td:nth-child(4) { grid-area: date; font-size: 0.8rem; }
+  #tab-history .data-table td:nth-child(6) { grid-area: total; text-align: right !important; }
+  #tab-history .data-table td:nth-child(7) { grid-area: status; justify-self: end; }
+  #tab-history .data-table td:nth-child(8) { grid-area: actions; justify-self: end; }
+  #tab-history .data-table td:nth-child(2),
+  #tab-history .data-table td:nth-child(5) { display: none; }
+  #tab-history .data-table td[colspan] { grid-column: 1 / -1; display: block; }
+
+  /* Entity cards and section headings wrap rather than spill */
+  .entities-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entities-grid .form-card {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .entities-grid .form-card div {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  /* Dialogs: one field per row */
+  [class*='modal'] [class*='form-row'],
+  [class*='modal'] [class*='form-grid'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #toast-container {
+    top: 12px;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+  }
+
+  [class*='modal'] div[style*='grid-template-columns: 1fr 1fr'] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Finance */
+  .budget-columns-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .budget-column-card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .budget-item-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .budget-item-left {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .budget-item-right {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  body .net-worth-hero-meta {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  body .net-worth-hero-value {
+    font-size: 2.2rem;
+  }
+
+  .site-footer {
+    padding: 24px 16px 18px;
+  }
+
+  .site-footer-columns {
+    gap: 18px 40px;
+  }
+}
+
+/* The printable invoice on a phone screen (paper keeps the desktop layout) */
+@media screen and (max-width: 640px) {
+  .items-table {
+    font-size: 0.8rem;
+  }
+
+  .items-table th,
+  .items-table td {
+    padding: 8px 5px;
+    width: auto !important;
+  }
+
+  body .invoice-sheet {
+    padding: 20px 16px;
+  }
+
+  .sheet-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .meta-box {
+    text-align: left;
+  }
+
+  .meta-row {
+    justify-content: flex-start;
+  }
+}

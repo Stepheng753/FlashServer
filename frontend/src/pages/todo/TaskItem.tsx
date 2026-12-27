@@ -40,6 +40,8 @@ function EditInput({ text, onDone }: { text: string; onDone: (value: string | nu
 
 export function TaskItem({ task, view, focused, actions }: { task: Task; view: View; focused: boolean; actions: TaskActions }) {
   const [editing, setEditing] = useState(false);
+  const hold = useRef<{ timer?: number; fired: boolean }>({ fired: false });
+  const release = () => window.clearTimeout(hold.current.timer);
   const active = view === 'active';
   const day = task.day_tag?.trim();
   const size = task.size_tag?.trim();
@@ -57,6 +59,21 @@ export function TaskItem({ task, view, focused, actions }: { task: Task; view: V
       data-id={task.id}
       draggable={active}
       onDragStart={active ? (e) => actions.onDragStart(e, task) : undefined}
+      onTouchStart={(e) => {
+        const { clientX, clientY } = e.touches[0];
+        hold.current.fired = false;
+        release();
+        hold.current.timer = window.setTimeout(() => {
+          hold.current.fired = true;
+          actions.onMenu(clientX, clientY, task);
+        }, 550);
+      }}
+      onTouchMove={release}
+      onTouchCancel={release}
+      onTouchEnd={(e) => {
+        release();
+        if (hold.current.fired) e.preventDefault(); // the lift must not count as a tap that closes the menu
+      }}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();

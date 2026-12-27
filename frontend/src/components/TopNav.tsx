@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { logout } from '../lib/api';
 import { useTheme } from '../lib/theme';
 
@@ -14,8 +14,13 @@ const LINKS: { page: NavPage; href: string; label: string; title: string }[] = [
 
 export function NavButtons({ active }: { active: NavPage }) {
   const [, toggle] = useTheme();
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const tab = row.current?.querySelector<HTMLElement>('.nav-btn.active');
+    if (tab && row.current) row.current.scrollLeft = tab.offsetLeft - row.current.offsetLeft - (row.current.clientWidth - tab.offsetWidth) / 2;
+  }, [active]);
   return (
-    <div className="nav-actions">
+    <div className="nav-actions" ref={row}>
       {LINKS.map((link) => (
         <a key={link.page} href={link.href} className={`nav-btn${link.page === active ? ' active' : ''}`} title={link.title}>
           {link.label}
