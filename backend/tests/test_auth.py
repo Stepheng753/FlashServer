@@ -132,3 +132,28 @@ def test_token_pickle_converts_to_json(tmp_path):
 @pytest.mark.parametrize("host", ["testserver/api/health?", "testserver/x#", "testserver?"])
 def test_a_crafted_host_header_cannot_skip_authentication(host):
     assert browser().get("/api/finance/summary", headers={"Host": host}).status_code == 401
+
+
+def test_whoami_reports_only_a_valid_session():
+    client = browser()
+    assert client.get("/api/whoami").get_json() == {"authenticated": False}
+    client.http.cookies.set("flash_session", "forged")
+    response = client.get("/api/whoami")
+    assert (response.status_code, response.get_json()) == (200, {"authenticated": False})
+    assert Client().get("/api/whoami").get_json() == {"authenticated": False}  # Basic is not a session
+    client = browser()
+    client.post("/api/auth/login", json=LOGIN)
+    assert client.get("/api/whoami").get_json() == {"authenticated": True}
+
+
+def test_whoami_is_readable_by_the_portfolio_only():
+    portfolio = "https://stepheng753.com"
+    www = "https://www.stepheng753.com"
+    assert browser().get("/api/whoami", headers={"Origin": www}).headers["access-control-allow-origin"] == www
+    headers = browser().get("/api/whoami", headers={"Origin": portfolio}).headers
+    assert headers["access-control-allow-origin"] == portfolio
+    assert headers["access-control-allow-credentials"] == "true"
+    assert (headers["cache-control"], headers["vary"]) == ("no-store", "Origin")
+    for origin in ("https://evil.example", "http://stepheng753.com"):
+        assert "access-control-allow-origin" not in browser().get("/api/whoami", headers={"Origin": origin}).headers
+    assert "access-control-allow-origin" not in Client().get("/api/todo/categories", headers={"Origin": portfolio}).headers

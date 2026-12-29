@@ -16,6 +16,9 @@ from .routers import finance, invoices, monitor, todo, tutoring
 
 logger = logging.getLogger("flashserver")
 
+# The only other origins allowed to read a response, and only from /api/whoami
+PORTFOLIO_ORIGINS = {"https://stepheng753.com", "https://www.stepheng753.com"}
+
 # Follows the site's theme choice. Inverting keeps Swagger itself untouched.
 DOCS_DARK = """<style>html.dark{filter:invert(.9) hue-rotate(180deg);background:#fff}</style>
 <script>
@@ -59,6 +62,18 @@ def create_app() -> FastAPI:
     def health():
         """Public liveness check (no auth, no data)."""
         return {"status": "ok"}
+
+    @app.get("/api/whoami", tags=["Auth"])
+    def whoami(request: Request):
+        """Public: whether the session cookie is valid. Readable by the portfolio site; Basic auth does not count."""
+        response = reply({"authenticated": auth.session_user(request.cookies.get(auth.SESSION_COOKIE)) is not None})
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Vary"] = "Origin"
+        origin = request.headers.get("origin")
+        if origin in PORTFOLIO_ORIGINS:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Credentials"] = "true"
+        return response
 
     @app.get("/api/docs", include_in_schema=False)
     def docs():

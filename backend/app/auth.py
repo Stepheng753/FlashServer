@@ -14,7 +14,7 @@ from . import credentials
 SESSION_COOKIE = "flash_session"
 SESSION_MAX_AGE = 30 * 24 * 3600
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/logout", "/api/tutoring/oauth/callback"}
+PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/logout", "/api/whoami", "/api/tutoring/oauth/callback"}
 DOCS_PATHS = {"/api/docs"}
 
 

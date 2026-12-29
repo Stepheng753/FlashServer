@@ -18,6 +18,7 @@ Every API route is under `/api`; the interactive reference is `/api/docs` (sign-
 | Prefix | Purpose |
 | :--- | :--- |
 | `/api/health` | Public liveness check |
+| `/api/whoami` | Public signed-in check for the portfolio site |
 | `/api/auth` | `login`, `logout`, `me` |
 | `/api/todo` | To-Do board |
 | `/api/invoices` | Invoices, presets, clients, senders, calendar hours, email, PDF |
@@ -32,7 +33,7 @@ Pages: `/todo`, `/monitoring`, `/tutoring`, `/invoices`, `/invoices/:id/preview`
 * **Browser:** the `/login` page posts to `POST /api/auth/login`, which sets `flash_session`, a signed `HttpOnly`, `Secure`, `SameSite=Lax` cookie valid for 30 days. Changing the password ends every session.
 * **Scripts:** HTTP Basic with the same username and password.
 * A `401` never carries `WWW-Authenticate`, so browsers show no password popup.
-* **CSRF:** unsafe methods are refused (`403`) when the `Origin` (or `Sec-Fetch-Site`) header names another origin, including sibling subdomains. Scripts send neither header. There is no CORS: other origins cannot read the API.
+* **CSRF:** unsafe methods are refused (`403`) when the `Origin` (or `Sec-Fetch-Site`) header names another origin, including sibling subdomains. Scripts send neither header. The only CORS exception is `GET /api/whoami`, which lets `https://stepheng753.com` (and `www`) ask whether the browser is signed in (`{"authenticated": true|false}`, always `200`); other origins cannot read the API.
 * The session signing key is `config/credentials/session.json`, generated on first use.
 * The pages themselves are static files with no data in them; everything they show comes from the authenticated API.
 
