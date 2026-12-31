@@ -333,7 +333,7 @@ def sync_simplefin_accounts() -> dict:
             clean_url = f"{parsed.scheme}://{parsed.hostname}{':' + str(parsed.port) if parsed.port else ''}{parsed.path}"
 
         endpoint = f"{clean_url.rstrip('/')}/accounts"
-        res = requests.get(endpoint, auth=auth, timeout=25)
+        res = requests.get(endpoint, auth=auth, timeout=90)
 
         if res.status_code != 200:
             return {
