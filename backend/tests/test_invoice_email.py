@@ -6,7 +6,9 @@ import sys
 import tempfile
 import unittest
 from email import policy
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+from googleapiclient.errors import HttpError
 
 
 from app.services.invoices import db
@@ -158,6 +160,28 @@ class InvoiceEmailTestCase(unittest.TestCase):
         with patch(f"{SEND_PATH}.get_credentials", return_value=None):
             self.assertEqual(self.send(invoice_id).status_code, 503)
         mock_build.assert_not_called()
+
+    @patch(f"{SEND_PATH}.get_credentials", return_value=object())
+    @patch(f"{SEND_PATH}.build")
+    def test_save_draft_does_not_send_or_mark_sent(self, mock_build, _creds):
+        users = mock_build.return_value.users.return_value
+        create = users.drafts.return_value.create
+        create.return_value.execute.return_value = {"id": "d1"}
+        invoice_id = self.make_invoice()
+        url = f"/api/invoices/{invoice_id}/email/draft"
+        body = {"to": "pat@example.com", "subject": "Hi", "message": "Body"}
+
+        self.assertEqual(self.client.post(url, json=body).get_json()["draft_id"], "d1")
+        raw = create.call_args.kwargs["body"]["message"]["raw"]
+        message = email.message_from_bytes(base64.urlsafe_b64decode(raw), policy=policy.default)
+        self.assertEqual(next(message.iter_attachments()).get_content_type(), "application/pdf")
+        users.messages.return_value.send.assert_not_called()
+        self.assertEqual(db.get_invoice_by_id(invoice_id)["status"], "draft")
+
+        create.return_value.execute.side_effect = HttpError(Mock(status=403, reason="scope"), b"{}")
+        res = self.client.post(url, json=body)
+        self.assertEqual(res.status_code, 503)
+        self.assertIn("Re-authorize", res.get_json()["error"])
 
 
 if __name__ == "__main__":

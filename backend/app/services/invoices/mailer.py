@@ -7,6 +7,7 @@ from email.utils import formataddr
 from html import escape
 
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 from ..tutoring import config as google_config
 from ..tutoring.google_auth import get_credentials
@@ -128,13 +129,31 @@ def build_message(invoice, to, cc, subject, message):
     return email_message
 
 
-def send_invoice_email(invoice, to, cc, subject, message):
-    """Sends the invoice email and returns the Gmail message ID."""
+def _gmail_request(invoice, to, cc, subject, message):
+    """The Gmail client and the encoded message, shared by sending and drafting."""
     email_message = build_message(invoice, to, cc, subject, message)
     creds = get_credentials()
     if not creds:
         raise EmailAuthError("Google authorization expired. Re-authorize at /api/tutoring/oauth/login.")
     service = build("gmail", "v1", credentials=creds)
-    raw = base64.urlsafe_b64encode(email_message.as_bytes()).decode()
-    sent = service.users().messages().send(userId="me", body={"raw": raw}).execute()
+    return service, {"raw": base64.urlsafe_b64encode(email_message.as_bytes()).decode()}
+
+
+def send_invoice_email(invoice, to, cc, subject, message):
+    """Sends the invoice email and returns the Gmail message ID."""
+    service, body = _gmail_request(invoice, to, cc, subject, message)
+    sent = service.users().messages().send(userId="me", body=body).execute()
     return sent.get("id")
+
+
+def save_invoice_draft(invoice, to, cc, subject, message):
+    """Saves the invoice email to Gmail drafts and returns the draft ID."""
+    service, body = _gmail_request(invoice, to, cc, subject, message)
+    try:
+        draft = service.users().drafts().create(userId="me", body={"message": body}).execute()
+    except HttpError as e:
+        # A token granted before drafts were added only has permission to send
+        if e.resp.status == 403:
+            raise EmailAuthError("Google has not allowed drafts yet. Re-authorize at /api/tutoring/oauth/login.")
+        raise
+    return draft.get("id")

@@ -151,7 +151,7 @@ class HoursApiTests(unittest.TestCase):
         with patch.object(ch, "load_calendar_sources", return_value=sources), \
                 patch.object(ch, "get_service", return_value=MagicMock()), \
                 patch.object(ch, "fetch_events", side_effect=fake_fetch):
-            res = self.client.get("/api/invoices/hours?range=year")
+            res = self.client.get("/api/invoices/hours?range=custom&start=2026-10-01&end=2026-10-31")
         body = res.get_json()
         self.assertEqual(res.status_code, 200)
         self.assertEqual(body["calendars"][0]["hours"], 2.0)

@@ -3273,6 +3273,73 @@
      "Tutoring Calculator"
     ]
    }
+  },
+  "/api/invoices/{invoice_id}/email/draft": {
+   "post": {
+    "description": "Saves the email with the invoice PDF to Gmail drafts, to send or schedule from Gmail. The invoice status is unchanged.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "cc": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "to": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "to",
+         "subject"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Draft saved."
+     },
+     "400": {
+      "description": "Invalid address or missing subject."
+     },
+     "404": {
+      "description": "Invoice not found."
+     },
+     "415": {
+      "description": "Body was not JSON."
+     },
+     "502": {
+      "description": "Gmail rejected the draft."
+     },
+     "503": {
+      "description": "Google authorization expired or lacks draft permission."
+     }
+    },
+    "summary": "Save Invoice Email as Gmail Draft",
+    "tags": [
+     "Invoices"
+    ]
+   }
   }
  }
 }

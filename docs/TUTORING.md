@@ -261,7 +261,7 @@ If a parent requests their invoice text again:
 
 ## Google authorization
 
-Scopes (in `services/tutoring/google_auth.py`): `calendar.readonly`, `drive`, `spreadsheets`, `gmail.send`.
+Scopes (in `services/tutoring/google_auth.py`): `calendar.readonly`, `drive`, `spreadsheets`, `gmail.send`, `gmail.compose` (invoice drafts).
 
 1. In Google Cloud Console, add `https://dev.stepheng753.com/api/tutoring/oauth/callback` (and `http://localhost:5000/api/tutoring/oauth/callback` for local work) to the OAuth client's authorized redirect URIs.
 2. Save the client secret file as `config/credentials/google_oauth.json`.

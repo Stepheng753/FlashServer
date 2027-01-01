@@ -39,7 +39,7 @@ from ..services.invoices.db import (
 )
 from ..services.invoices.pdf import generate_invoice_pdf
 from ..services.invoices.richtext import to_html
-from ..services.invoices.mailer import build_draft, send_invoice_email, pdf_filename, EmailAuthError
+from ..services.invoices.mailer import build_draft, send_invoice_email, save_invoice_draft, pdf_filename, EmailAuthError
 from ..services.invoices.calendar_hours import calculate_hours, list_calendars, load_calendar_sources, CalendarAuthError, RANGE_KEYS
 
 router = APIRouter(prefix="/api/invoices", tags=["Invoices"])
@@ -546,3 +546,24 @@ def api_send_email(request: Request, invoice_id: int, data: dict = Depends(json_
         update_invoice_status(invoice_id, "sent")
     return reply({"success": True, "message_id": message_id})
 
+
+
+@router.post("/{invoice_id:int}/email/draft")
+def api_save_email_draft(request: Request, invoice_id: int, data: dict = Depends(json_body)):
+    """Saves the invoice email to Gmail drafts, to send or schedule from Gmail. The status is unchanged."""
+    if not is_json(request):
+        return reply({"error": "Content-Type must be application/json"}, 415)
+    invoice = get_invoice_by_id(invoice_id)
+    if not invoice:
+        return reply({"error": "Invoice not found"}, 404)
+
+    try:
+        draft_id = save_invoice_draft(invoice, **{k: data.get(k, "") for k in ("to", "cc", "subject", "message")})
+    except ValueError as e:
+        return reply({"error": str(e)}, 400)
+    except EmailAuthError as e:
+        return reply({"error": str(e)}, 503)
+    except Exception as e:
+        print(f"Error saving invoice email draft: {e}")
+        return reply({"error": f"Draft was not saved: {e}"}, 502)
+    return reply({"success": True, "draft_id": draft_id})

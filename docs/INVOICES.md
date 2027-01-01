@@ -15,6 +15,12 @@ Code: `backend/app/routers/invoices.py`, `backend/app/services/invoices/` (`db.p
 
 ---
 
+## Emailing
+
+The Send window emails the PDF through Gmail and marks a draft invoice as `sent`. **Save as draft** puts the same email in Gmail drafts instead, to schedule or send from Gmail. It does not change the invoice status, since the app cannot tell when Gmail sends it. Drafts need the `gmail.compose` scope: re-authorize once at `/api/tutoring/oauth/login`.
+
+---
+
 ## 2. Profiles and presets
 
 * **Senders** hold the "from" details, payment instructions and default notes. One is marked as the default (`POST /api/invoices/senders/<id>/default`), and the default is the fallback sender for new and recurring invoices.
