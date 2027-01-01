@@ -26,7 +26,9 @@ from ..services.finance.db import (
     toggle_budget_item_active,
     reorder_budget_items,
     get_budget_summary,
-    deduplicate_database_accounts
+    deduplicate_database_accounts,
+    set_card_credit,
+    get_transactions
 )
 from ..services.finance.config import (
     SIMPLEFIN_CLAIM_KEY,
@@ -294,6 +296,25 @@ def api_update_account(account_id: str, payload: dict = Depends(json_body)):
     record_snapshot(note=f"Updated account: {account_id}")
 
     return reply({"success": True, "message": "Account updated successfully."})
+
+
+@router.post("/account/{account_id}/credit")
+def api_set_card_credit(account_id: str, payload: dict = Depends(json_body)):
+    """Marks a card's negative balance as really being a credit, or undoes that."""
+    if not get_account_by_id(account_id):
+        return reply({"success": False, "error": "Account not found."}, 404)
+    if not set_card_credit(account_id, bool(payload.get("is_credit"))):
+        return reply({"success": False, "error": "There is no card balance to change."}, 400)
+    record_snapshot(note=f"Changed credit balance sign: {account_id}")
+    return reply({"success": True})
+
+
+@router.get("/account/{account_id}/transactions")
+def api_account_transactions(account_id: str):
+    """Stored bank transactions for one account, newest first."""
+    if not get_account_by_id(account_id):
+        return reply({"success": False, "error": "Account not found."}, 404)
+    return reply({"success": True, "transactions": get_transactions(account_id)})
 
 
 @router.post("/deduplicate")

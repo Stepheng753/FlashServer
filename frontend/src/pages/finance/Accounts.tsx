@@ -34,10 +34,14 @@ interface CardProps {
   onDragEnd: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onHistory: () => void;
+  onCredit: (isCredit: boolean) => void;
 }
 
-export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, onEdit, onDelete }: CardProps) {
-  const balanceClass = !acc.is_asset ? (acc.balance === 0 ? 'positive' : 'negative') : 'positive';
+export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, onEdit, onDelete, onHistory, onCredit }: CardProps) {
+  const isCard = ['credit', 'credit_card'].includes((acc.account_type || '').toLowerCase());
+  // A card above zero is a credit the bank owes you
+  const balanceClass = isCard ? (acc.balance >= 0 ? 'positive' : 'negative') : !acc.is_asset && acc.balance !== 0 ? 'negative' : 'positive';
   const sync = syncStatus(acc);
   const change = acc.balance_change != null ? Number(acc.balance_change) || 0 : null;
   const [badgeClass, badgeLabel] = BADGES[(acc.account_type || '').toLowerCase()] ?? ['badge-savings', 'Cash'];
@@ -86,7 +90,7 @@ export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, on
           </div>
         </div>
       </div>
-      <div className="card-actions" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
+      <div className="card-actions" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' }}>
         {Boolean(acc.is_manual) && (
           <button className="btn btn-outline" style={{ padding: '4px 8px', fontSize: '0.72rem', color: 'var(--negative)', borderColor: 'rgba(239,68,68,0.3)' }} title="Delete Manual Account" onClick={onDelete}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ verticalAlign: -1 }}>
@@ -95,15 +99,22 @@ export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, on
             Delete
           </button>
         )}
+        {isCard && acc.balance < 0 && acc.credit_flip == null && (
+          <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} title="The bank owes you this amount; you don't owe it" onClick={() => onCredit(true)}>This is a credit</button>
+        )}
+        {isCard && acc.credit_flip != null && (
+          <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => onCredit(false)}>Undo credit</button>
+        )}
+        <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={onHistory}>History</button>
         <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={onEdit}>Edit Details</button>
       </div>
     </div>
   );
 }
 
-interface Props { accounts: Account[]; onAdd: () => void; onEdit: (a: Account) => void; onDelete: (a: Account) => void }
+interface Props { accounts: Account[]; onAdd: () => void; onEdit: (a: Account) => void; onDelete: (a: Account) => void; onHistory: (a: Account) => void; onCredit: (a: Account, isCredit: boolean) => void }
 
-export function Accounts({ accounts, onAdd, onEdit, onDelete }: Props) {
+export function Accounts({ accounts, onAdd, onEdit, onDelete, onHistory, onCredit }: Props) {
   const [filter, setFilter] = useState<CategoryKey | 'all'>('all');
   const [orders, setOrders] = useState<Orders>(loadOrders);
   const [drag, setDrag] = useState<{ id: string; category: CategoryKey } | null>(null);
@@ -190,6 +201,8 @@ export function Accounts({ accounts, onAdd, onEdit, onDelete }: Props) {
                     onDragEnd={() => setDrag(null)}
                     onEdit={() => onEdit(acc)}
                     onDelete={() => onDelete(acc)}
+                    onHistory={() => onHistory(acc)}
+                    onCredit={(isCredit) => onCredit(acc, isCredit)}
                   />
                 ))}
               </div>

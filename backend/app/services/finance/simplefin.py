@@ -1,5 +1,7 @@
 import base64
 import re
+import time
+import json
 from urllib.parse import urlparse
 import requests
 from datetime import datetime
@@ -12,6 +14,8 @@ from .config import (
     save_access_url_credential
 )
 from .db import (
+    save_transactions,
+    set_credit_flip,
     get_setting,
     set_setting,
     delete_setting,
@@ -297,6 +301,51 @@ def match_existing_account(existing_accounts, sf_account, used_ids=None):
     return None
 
 
+# The bridge warns that ranges over 45 days may be capped
+WINDOW_SECONDS = 44 * 86400
+MAX_WINDOWS = 16  # about two years; the bridge allows only a few requests a day
+BACKFILLED_KEY = "transactions_backfilled"
+
+
+def backfill_transactions(endpoint, auth, account_ids) -> None:
+    """
+    Walks back one window at a time, once per account, until two windows in a row come
+    back empty. `account_ids` maps SimpleFIN IDs to local IDs. A failure is retried on
+    a later day and never fails the sync.
+    """
+    try:
+        state = json.loads(get_setting(BACKFILLED_KEY, "") or "{}")
+    except ValueError:
+        state = {}
+    done = set(state.get("accounts", []))
+    today = datetime.now(APP_TIMEZONE).date().isoformat()
+    if set(account_ids.values()) <= done or state.get("failed_on") == today:
+        return
+
+    end = int(time.time()) - WINDOW_SECONDS
+    empty = 0
+    try:
+        for _ in range(MAX_WINDOWS):
+            res = requests.get(endpoint, auth=auth, timeout=30,
+                               params={"start-date": end - WINDOW_SECONDS, "end-date": end})
+            res.raise_for_status()
+            found = 0
+            for sf_acc in res.json().get("accounts", []):
+                local_id = account_ids.get(str(sf_acc.get("id") or "").strip())
+                transactions = [t for t in sf_acc.get("transactions") or [] if not t.get("pending")]
+                if local_id and transactions:
+                    save_transactions(local_id, transactions, replace_pending=False)
+                    found += len(transactions)
+            empty = 0 if found else empty + 1
+            if empty == 2:
+                break
+            end -= WINDOW_SECONDS
+        set_setting(BACKFILLED_KEY, json.dumps({"accounts": sorted(done | set(account_ids.values()))}))
+    except Exception as e:
+        print(f"[SimpleFIN Sync] Transaction backfill failed: {type(e).__name__}")
+        set_setting(BACKFILLED_KEY, json.dumps({"accounts": sorted(done), "failed_on": today}))
+
+
 def sync_simplefin_accounts() -> dict:
     """
     Connects to SimpleFIN Bridge, fetches live account data,
@@ -333,7 +382,9 @@ def sync_simplefin_accounts() -> dict:
             clean_url = f"{parsed.scheme}://{parsed.hostname}{':' + str(parsed.port) if parsed.port else ''}{parsed.path}"
 
         endpoint = f"{clean_url.rstrip('/')}/accounts"
-        res = requests.get(endpoint, auth=auth, timeout=90)
+        res = requests.get(endpoint, auth=auth, timeout=90, params={
+            "start-date": int(time.time()) - WINDOW_SECONDS, "pending": 1
+        })
 
         if res.status_code != 200:
             return {
@@ -362,6 +413,14 @@ def sync_simplefin_accounts() -> dict:
                 balance = 0.0
 
             matched = match_existing_account(existing_accounts, sf_acc, used_ids=matched_ids)
+
+            # Keep flipping a card balance the user marked as a credit until the feed value changes
+            flip = matched.get("credit_flip") if matched else None
+            if flip is not None:
+                if matched["account_type"] == "credit" and abs(balance - flip) < 0.005:
+                    balance = -flip
+                else:
+                    set_credit_flip(matched["id"], None)
 
             sf_masks = extract_masks_and_digits(name)
 
@@ -499,6 +558,11 @@ def sync_simplefin_accounts() -> dict:
                 acct_payload["balance_change_at"] = None
 
             upsert_account(acct_payload)
+
+        # sync_details is in the same order as sf_accounts
+        for sf_acc, item in zip(sf_accounts, sync_details):
+            save_transactions(item["account_id"], sf_acc.get("transactions") or [])
+        backfill_transactions(endpoint, auth, {d["simplefin_id"]: d["account_id"] for d in sync_details if d["simplefin_id"]})
 
         # Record a fresh historical snapshot
         # Compute net worth change if accounts changed; otherwise preserve previous

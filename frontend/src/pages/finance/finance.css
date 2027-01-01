@@ -1866,3 +1866,11 @@ body {
     height: 280px;
   }
 }
+
+.txn-search { width: 100%; box-sizing: border-box; }
+.txn-count { margin: 8px 0; font-size: 0.78rem; color: var(--text-muted); }
+.txn-list { max-height: 55vh; overflow-y: auto; }
+.txn-row { display: flex; gap: 12px; padding: 8px 0; font-size: 0.82rem; border-top: 1px solid var(--border-light); }
+.txn-date { flex: 0 0 92px; color: var(--text-muted); }
+.txn-desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.txn-amount { white-space: nowrap; font-weight: 600; }

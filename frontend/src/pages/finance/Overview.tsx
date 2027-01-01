@@ -3,11 +3,13 @@ import type { Budget, Summary } from './types';
 import { formatCurrency, signClass } from './util';
 
 /** Change since the last sync; for debts an increase is bad. */
-export function changeSince(list: { balance: number; balance_change?: number }[] | undefined, liability: boolean): number {
+export function changeSince(list: { balance: number; balance_change?: number; account_type?: string }[] | undefined, liability: boolean): number {
   return (list ?? []).reduce((total, a) => {
     const change = Number(a.balance_change) || 0;
     if (!liability) return total + change;
     const balance = Number(a.balance) || 0;
+    // Card debt is the negative of the balance, so a credit counts against it
+    if (a.account_type === 'credit') return total - change;
     return total + (Math.abs(balance) - Math.abs(balance - change));
   }, 0);
 }

@@ -3340,6 +3340,78 @@
      "Invoices"
     ]
    }
+  },
+  "/api/finance/account/{account_id}/credit": {
+   "post": {
+    "summary": "Mark Card Balance As Credit",
+    "tags": [
+     "Finance"
+    ],
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Flips a card's negative balance to a credit (is_credit true), or undoes it. Sync keeps the flip while the feed sends the same value.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "is_credit": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Updated."
+     },
+     "400": {
+      "description": "Nothing to change."
+     },
+     "404": {
+      "description": "Account not found."
+     }
+    }
+   }
+  },
+  "/api/finance/account/{account_id}/transactions": {
+   "get": {
+    "summary": "Account Transactions",
+    "tags": [
+     "Finance"
+    ],
+    "parameters": [
+     {
+      "in": "path",
+      "name": "account_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Stored bank transactions, newest first.",
+    "responses": {
+     "200": {
+      "description": "Transactions."
+     },
+     "404": {
+      "description": "Account not found."
+     }
+    }
+   }
   }
  }
 }

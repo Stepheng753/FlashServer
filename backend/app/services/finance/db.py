@@ -86,6 +86,19 @@ def init_db():
             );
         """)
 
+        # Bank transactions, kept for as long as the account exists
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS transactions (
+                account_id TEXT NOT NULL,
+                txn_id TEXT NOT NULL,
+                posted INTEGER NOT NULL,
+                amount REAL NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                pending INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (account_id, txn_id)
+            );
+        """)
+
         # Budget items table for income and monthly recurring expenses
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS budget_items (
@@ -124,6 +137,11 @@ def init_db():
         if "balance_change_at" not in acct_cols:
             cursor.execute("ALTER TABLE accounts ADD COLUMN balance_change_at TEXT DEFAULT '';")
         conn.commit()
+
+        # The feed balance the user marked as really being a credit (see set_card_credit)
+        if "credit_flip" not in acct_cols:
+            cursor.execute("ALTER TABLE accounts ADD COLUMN credit_flip REAL DEFAULT NULL;")
+            conn.commit()
 
         # Schema evolution: ensure net_worth_change exists on snapshots
         cursor.execute("PRAGMA table_info(snapshots);")
@@ -313,11 +331,67 @@ def update_account_metadata(
         return cursor.rowcount > 0
 
 
+def set_credit_flip(account_id, value):
+    with get_connection() as conn:
+        conn.execute("UPDATE accounts SET credit_flip = ? WHERE id = ?;", (value, account_id))
+
+
+def set_card_credit(account_id, is_credit):
+    """
+    Some banks' feeds send a card credit as negative, the same as money owed. Marking it
+    flips the balance and remembers the feed value, so sync keeps flipping that exact value.
+    Returns False if there is nothing to flip.
+    """
+    acc = get_account_by_id(account_id)
+    if not acc or acc["account_type"] != "credit":
+        return False
+    flip = acc.get("credit_flip")
+    if is_credit:
+        if acc["balance"] >= 0:
+            return False
+        flip, balance = acc["balance"], -acc["balance"]
+    else:
+        if flip is None:
+            return False
+        flip, balance = None, flip
+    with get_connection() as conn:
+        conn.execute("UPDATE accounts SET balance = ?, prev_balance = ?, balance_change = 0, credit_flip = ? WHERE id = ?;",
+                     (balance, balance, flip, account_id))
+    return True
+
+
+def save_transactions(account_id, transactions, replace_pending=True):
+    """Stores SimpleFIN transactions. Pending ones are replaced each time, since their IDs can change."""
+    with get_connection() as conn:
+        if replace_pending:
+            conn.execute("DELETE FROM transactions WHERE account_id = ? AND pending = 1;", (account_id,))
+        for t in transactions:
+            try:
+                pending = bool(t.get("pending"))
+                posted = int(t.get("posted") or t.get("transacted_at") or 0)
+                if not posted and pending:
+                    posted = int(datetime.now(APP_TIMEZONE).timestamp())
+                row = (account_id, str(t["id"]), posted, float(t["amount"]),
+                       str(t.get("description") or t.get("payee") or ""), int(pending))
+            except (KeyError, TypeError, ValueError):
+                continue
+            conn.execute("INSERT OR REPLACE INTO transactions VALUES (?, ?, ?, ?, ?, ?);", row)
+
+
+def get_transactions(account_id):
+    """All stored transactions for an account, newest first."""
+    with get_connection() as conn:
+        rows = conn.execute("SELECT txn_id AS id, posted, amount, description, pending FROM transactions "
+                            "WHERE account_id = ? ORDER BY posted DESC, txn_id DESC;", (account_id,)).fetchall()
+        return [dict(r) for r in rows]
+
+
 def delete_account(account_id):
     """Deletes an account (e.g. manual asset/liability, duplicate or obsolete account)."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM account_snapshots WHERE account_id = ?;", (account_id,))
+        cursor.execute("DELETE FROM transactions WHERE account_id = ?;", (account_id,))
         cursor.execute("DELETE FROM accounts WHERE id = ?;", (account_id,))
         
         # Clean from order settings
@@ -403,6 +477,9 @@ def deduplicate_database_accounts(conn=None):
                 WHERE account_id = ?;
             """, (best_base["id"], sf["id"]))
 
+            cursor.execute("UPDATE OR REPLACE transactions SET account_id = ? WHERE account_id = ?;",
+                           (best_base["id"], sf["id"]))
+
             # 3. Delete the duplicate sf_ account from accounts table
             cursor.execute("DELETE FROM accounts WHERE id = ?;", (sf["id"],))
 
@@ -454,7 +531,7 @@ def deduplicate_database_accounts(conn=None):
                 credit_debt = sum(r["balance"] for r in acct_rows if r["account_type"] == "credit")
                 
                 total_assets = liquid_cash + investments + property_val
-                total_liabilities = mortgage_debt + abs(credit_debt)
+                total_liabilities = mortgage_debt - credit_debt
                 net_worth = total_assets - total_liabilities
                 
                 cursor.execute("""
@@ -519,7 +596,7 @@ def record_snapshot(note="", net_worth_change=None):
             mortgage_debt += abs(bal)
 
     total_assets = liquid_cash + investments + property_value
-    total_liabilities = mortgage_debt + abs(credit_debt)
+    total_liabilities = mortgage_debt - credit_debt
     net_worth = total_assets - total_liabilities
 
     with get_connection() as conn:
@@ -754,13 +831,13 @@ def get_summary():
             categorized["mortgage"].append(a)
 
     total_assets = liquid_cash + investments + property_value
-    total_liabilities = mortgage_debt + abs(credit_debt)
+    total_liabilities = mortgage_debt - credit_debt
     net_worth = total_assets - total_liabilities
     home_equity = property_value - mortgage_debt
 
     credit_utilization = 0.0
     if total_credit_limit > 0:
-        credit_utilization = (abs(credit_debt) / total_credit_limit) * 100.0
+        credit_utilization = (max(0.0, -credit_debt) / total_credit_limit) * 100.0
 
     # Get latest recorded net worth change
     net_worth_change = 0.0

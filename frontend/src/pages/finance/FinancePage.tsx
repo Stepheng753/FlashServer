@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
 import pageCss from './finance.css?inline';
 import { TopNav } from '../../components/TopNav';
-import { apiFetch } from '../../lib/api';
+import { apiFetch, jsonInit } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { AddAccountModal, EditAccountModal } from './AccountModals';
 import { Accounts } from './Accounts';
@@ -13,6 +13,7 @@ import { HistoryChart } from './HistoryChart';
 import { Overview } from './Overview';
 import { ProjectionSection } from './Projection';
 import { SettingsModal } from './SettingsModal';
+import { TransactionsModal } from './TransactionsModal';
 import type { Account, Budget, Summary, ToastType } from './types';
 
 interface Toast { id: number; message: string; type: ToastType; leaving: boolean }
@@ -25,7 +26,7 @@ export default function FinancePage() {
   const [budget, setBudget] = useState<Budget | null>(null);
   const [version, setVersion] = useState(0);
   const [syncing, setSyncing] = useState(false);
-  const [modal, setModal] = useState<'add' | 'settings' | { account: Account } | null>(null);
+  const [modal, setModal] = useState<'add' | 'settings' | { account: Account } | { history: Account } | null>(null);
   const [escape, setEscape] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
@@ -110,6 +111,17 @@ export default function FinancePage() {
     }
   };
 
+  const setCredit = async (account: Account, isCredit: boolean) => {
+    try {
+      const url = `/api/finance/account/${encodeURIComponent(account.id)}/credit`;
+      const data = await (await apiFetch(url, jsonInit('POST', { is_credit: isCredit }))).json();
+      if (!data.success) return notify(data.error || 'Failed to update balance', 'error');
+      await loadAccounts();
+    } catch (e) {
+      notify(`Update error: ${(e as Error).message}`, 'error');
+    }
+  };
+
   const synced = summary?.last_sync ? new Date(summary.last_sync) : null;
   const close = () => setModal(null);
 
@@ -149,13 +161,14 @@ export default function FinancePage() {
         <Overview summary={summary} budget={budget} />
         <HistoryChart accounts={accounts} version={version} />
         <BudgetSection budget={budget} notify={notify} reload={loadBudget} escape={escape} />
-        <Accounts accounts={accounts} onAdd={() => setModal('add')} onEdit={(account) => setModal({ account })} onDelete={(a) => void remove(a)} />
+        <Accounts accounts={accounts} onAdd={() => setModal('add')} onEdit={(account) => setModal({ account })} onDelete={(a) => void remove(a)} onHistory={(history) => setModal({ history })} onCredit={(a, c) => void setCredit(a, c)} />
         <ProjectionSection accounts={accounts} />
       </div>
 
       {modal === 'add' && <AddAccountModal notify={notify} onClose={close} onSaved={loadAccounts} />}
       {modal === 'settings' && <SettingsModal notify={notify} onClose={close} onConnected={() => void loadAccounts()} />}
-      {modal && typeof modal === 'object' && (
+      {modal && typeof modal === 'object' && 'history' in modal && <TransactionsModal account={modal.history} onClose={close} />}
+      {modal && typeof modal === 'object' && 'account' in modal && (
         <EditAccountModal account={modal.account} notify={notify} onClose={close} onSaved={loadAccounts} onDelete={(a) => void remove(a)} />
       )}
 

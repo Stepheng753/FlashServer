@@ -3,10 +3,10 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
-from app.services.finance import db as finance_db
+from app.services.finance import db as finance_db, simplefin
 from app.services.finance.simplefin import (
     decode_claim_token,
     normalize_institution_name,
@@ -43,6 +43,59 @@ class FinanceDbTestCase(unittest.TestCase):
     def tearDown(self):
         self.db_patch.stop()
         self.tmp.cleanup()
+
+
+class TestCreditsAndTransactions(FinanceDbTestCase):
+
+    def test_card_credit_raises_net_worth(self):
+        finance_db.upsert_account(make_account("chk", "checking", 100.0))
+        finance_db.upsert_account(make_account("cc", "credit", -85.36, credit_limit=1000))
+        self.assertEqual(finance_db.get_summary()["net_worth"], 14.64)
+
+        self.assertTrue(finance_db.set_card_credit("cc", True))
+        summary = finance_db.get_summary()
+        self.assertEqual(summary["net_worth"], 185.36)
+        self.assertEqual(summary["credit_utilization"], 0)
+        self.assertFalse(finance_db.set_card_credit("cc", True))
+
+        self.assertTrue(finance_db.set_card_credit("cc", False))
+        self.assertEqual(finance_db.get_account_by_id("cc")["balance"], -85.36)
+        self.assertFalse(finance_db.set_card_credit("chk", True))
+
+    def test_sync_keeps_flip_until_feed_changes_and_stores_transactions(self):
+        finance_db.upsert_account(make_account("cc", "credit", -85.36, simplefin_id="S1"))
+        finance_db.set_card_credit("cc", True)
+        feed = {"id": "S1", "name": "Card", "balance": "-85.36",
+                "transactions": [{"id": "t2", "posted": 2000, "amount": "5", "description": "Pending", "pending": True}]}
+        older = {"id": "S1", "transactions": [{"id": "t1", "posted": 1000, "amount": "-3.50", "description": "Coffee"}]}
+        windows = [[older]]
+
+        def fake_get(url, **kwargs):
+            if "end-date" in kwargs["params"]:
+                accounts = windows.pop(0) if windows else []
+            else:
+                accounts = [feed]
+            return MagicMock(status_code=200, json=MagicMock(return_value={"accounts": accounts}))
+
+        with patch.object(simplefin, "get_stored_access_url", return_value="https://u:p@example.com/s"), \
+                patch.object(simplefin.requests, "get", side_effect=fake_get) as get:
+            self.assertTrue(simplefin.sync_simplefin_accounts()["success"])
+            self.assertEqual(finance_db.get_account_by_id("cc")["balance"], 85.36)
+            self.assertEqual([t["id"] for t in finance_db.get_transactions("cc")], ["t2", "t1"])
+            self.assertEqual(get.call_count, 4)  # current, one with data, two empty
+
+            feed.update(balance="-20", transactions=[])
+            simplefin.sync_simplefin_accounts()
+            self.assertEqual(get.call_count, 5)  # already backfilled
+        acc = finance_db.get_account_by_id("cc")
+        self.assertEqual((acc["balance"], acc["credit_flip"]), (-20.0, None))
+        self.assertEqual([t["id"] for t in finance_db.get_transactions("cc")], ["t1"])
+
+        client = Client()
+        self.assertEqual(len(client.get("/api/finance/account/cc/transactions").get_json()["transactions"]), 1)
+        self.assertEqual(client.get("/api/finance/account/nope/transactions").status_code, 404)
+        finance_db.delete_account("cc")
+        self.assertEqual(finance_db.get_transactions("cc"), [])
 
 
 class TestFinanceDb(FinanceDbTestCase):

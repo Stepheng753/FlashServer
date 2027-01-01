@@ -24,8 +24,12 @@ WAL mode, created and migrated by `init_db()` on import. `init_db()` is safe to 
 | `mortgage`, `loan` | Mortgage debt (liability, absolute value) |
 | `credit` | Credit debt (liability, stored negative; also drives credit utilization) |
 
-`net_worth = liquid_cash + investments + property - (mortgage_debt + |credit_debt|)`.
-`home_equity = property_value - mortgage_debt` and `credit_utilization = |credit_debt| / total_credit_limit * 100`.
+`net_worth = liquid_cash + investments + property - (mortgage_debt - credit_debt)`.
+`home_equity = property_value - mortgage_debt` and `credit_utilization = debt owed on cards / total_credit_limit * 100`.
+
+A card above zero is a credit: it lowers liabilities. Some feeds send a credit as negative; **This is a credit** on the card flips it (`POST /api/finance/account/<id>/credit`), and sync keeps flipping that exact feed value until it changes.
+
+**Transactions** are stored in the `transactions` table and shown by **History** on each account. Every sync fetches the last 44 days (pending ones are replaced). The first sync for an account also walks back in 44-day windows until two are empty (at most 16), and a failed walk is retried another day.
 
 ---
 
