@@ -1870,11 +1870,19 @@ body {
 .txn-search { width: 100%; box-sizing: border-box; }
 .txn-count { margin: 8px 0; font-size: 0.78rem; color: var(--text-muted); }
 .txn-list { max-height: 55vh; overflow-y: auto; }
-.txn-row { display: flex; gap: 12px; padding: 8px 0; font-size: 0.82rem; border-top: 1px solid var(--border-light); }
+.txn-row { display: flex; gap: 12px; padding: 8px 10px; font-size: 0.82rem; border-top: 1px solid var(--border-light); }
 .txn-date { flex: 0 0 92px; color: var(--text-muted); }
 .txn-desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .txn-amount { flex: 0 0 88px; text-align: right; white-space: nowrap; font-weight: 600; }
 .txn-balance { font-weight: 400; color: var(--text-muted); }
-.txn-head { position: sticky; top: 0; background: var(--card-bg); border-top: 0; border-bottom: 1px solid var(--border-light); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
-.txn-head .txn-amount { font-weight: 600; }
+/* White and light blue in both themes, so the text colours are fixed too.
+   Dark mode colours every span white, so the cells are set explicitly. */
+.txn-list .txn-row { background: #fff; color: #111827; border-top-color: #dbeafe; }
+.txn-list .txn-row:nth-child(odd) { background: #e8f3ff; }
+.txn-list .txn-row span { color: inherit; }
+.txn-list .txn-row .txn-date, .txn-list .txn-row .txn-balance { color: #4b5563; }
+.txn-list .txn-row .txn-amount.positive { color: #047857; }
+.txn-list .txn-head, .txn-list .txn-head:nth-child(odd) { position: sticky; top: 0; background: #b6d9fb; color: #0f2a4a; border-top: 0; border-radius: var(--radius) var(--radius) 0 0; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.txn-list .txn-head span { color: #0f2a4a; font-weight: 700; }
+.txn-list .txn-head .txn-date, .txn-list .txn-head .txn-balance { color: #0f2a4a; }
 @media (max-width: 600px) { .txn-row { gap: 8px; font-size: 0.74rem; } .txn-date { flex-basis: 64px; } .txn-amount { flex-basis: 70px; } }
