@@ -3,7 +3,7 @@ export interface Account {
   account_number_mask?: string | null; apy_interest?: string | null; rewards_status?: string | null; holdings_summary?: string | null;
   credit_limit?: number; vested_balance?: number; last_synced?: string | null; balance_change?: number | null; simplefin_id?: string | null; credit_flip?: number | null;
 }
-export interface Transaction { id: string; posted: number; amount: number; description: string; pending: number }
+export interface Transaction { id: string; posted: number; amount: number; description: string; pending: number; balance: number | null }
 interface Named { name: string; balance: number; balance_change?: number; account_type?: string }
 export interface Summary {
   net_worth: number; net_worth_change?: number | null; total_assets: number; total_liabilities: number; home_equity: number;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import sharedCss from '../../styles/shared.css?inline';
 import pageCss from './finance.css?inline';
 import { TopNav } from '../../components/TopNav';
-import { apiFetch, jsonInit } from '../../lib/api';
+import { apiFetch } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { AddAccountModal, EditAccountModal } from './AccountModals';
 import { Accounts } from './Accounts';
@@ -111,17 +111,6 @@ export default function FinancePage() {
     }
   };
 
-  const setCredit = async (account: Account, isCredit: boolean) => {
-    try {
-      const url = `/api/finance/account/${encodeURIComponent(account.id)}/credit`;
-      const data = await (await apiFetch(url, jsonInit('POST', { is_credit: isCredit }))).json();
-      if (!data.success) return notify(data.error || 'Failed to update balance', 'error');
-      await loadAccounts();
-    } catch (e) {
-      notify(`Update error: ${(e as Error).message}`, 'error');
-    }
-  };
-
   const synced = summary?.last_sync ? new Date(summary.last_sync) : null;
   const close = () => setModal(null);
 
@@ -161,7 +150,7 @@ export default function FinancePage() {
         <Overview summary={summary} budget={budget} />
         <HistoryChart accounts={accounts} version={version} />
         <BudgetSection budget={budget} notify={notify} reload={loadBudget} escape={escape} />
-        <Accounts accounts={accounts} onAdd={() => setModal('add')} onEdit={(account) => setModal({ account })} onDelete={(a) => void remove(a)} onHistory={(history) => setModal({ history })} onCredit={(a, c) => void setCredit(a, c)} />
+        <Accounts accounts={accounts} onAdd={() => setModal('add')} onEdit={(account) => setModal({ account })} onDelete={(a) => void remove(a)} onHistory={(history) => setModal({ history })} />
         <ProjectionSection accounts={accounts} />
       </div>
 

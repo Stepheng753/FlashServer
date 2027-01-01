@@ -1873,4 +1873,8 @@ body {
 .txn-row { display: flex; gap: 12px; padding: 8px 0; font-size: 0.82rem; border-top: 1px solid var(--border-light); }
 .txn-date { flex: 0 0 92px; color: var(--text-muted); }
 .txn-desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.txn-amount { white-space: nowrap; font-weight: 600; }
+.txn-amount { flex: 0 0 88px; text-align: right; white-space: nowrap; font-weight: 600; }
+.txn-balance { font-weight: 400; color: var(--text-muted); }
+.txn-head { position: sticky; top: 0; background: var(--card-bg); border-top: 0; border-bottom: 1px solid var(--border-light); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+.txn-head .txn-amount { font-weight: 600; }
+@media (max-width: 600px) { .txn-row { gap: 8px; font-size: 0.74rem; } .txn-date { flex-basis: 64px; } .txn-amount { flex-basis: 70px; } }

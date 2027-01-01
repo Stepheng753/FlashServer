@@ -379,11 +379,25 @@ def save_transactions(account_id, transactions, replace_pending=True):
 
 
 def get_transactions(account_id):
-    """All stored transactions for an account, newest first."""
+    """
+    All stored transactions for an account, newest first. Bank and card accounts also get
+    `balance` after each posted one, worked back from the current balance. Investment
+    values move with the market, so theirs cannot be worked out this way.
+    """
+    account = get_account_by_id(account_id) or {}
+    running = account.get("balance") if account.get("account_type") in ("checking", "savings", "credit") else None
     with get_connection() as conn:
         rows = conn.execute("SELECT txn_id AS id, posted, amount, description, pending FROM transactions "
                             "WHERE account_id = ? ORDER BY posted DESC, txn_id DESC;", (account_id,)).fetchall()
-        return [dict(r) for r in rows]
+        result = [dict(r) for r in rows]
+
+    for row in result:
+        row["balance"] = None
+        # The current balance does not include pending transactions
+        if running is not None and not row["pending"]:
+            row["balance"] = round(running, 2)
+            running -= row["amount"]
+    return result
 
 
 def delete_account(account_id):

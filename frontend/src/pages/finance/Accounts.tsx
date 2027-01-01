@@ -35,10 +35,9 @@ interface CardProps {
   onEdit: () => void;
   onDelete: () => void;
   onHistory: () => void;
-  onCredit: (isCredit: boolean) => void;
 }
 
-export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, onEdit, onDelete, onHistory, onCredit }: CardProps) {
+export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, onEdit, onDelete, onHistory }: CardProps) {
   const isCard = ['credit', 'credit_card'].includes((acc.account_type || '').toLowerCase());
   // A card above zero is a credit the bank owes you
   const balanceClass = isCard ? (acc.balance >= 0 ? 'positive' : 'negative') : !acc.is_asset && acc.balance !== 0 ? 'negative' : 'positive';
@@ -99,12 +98,6 @@ export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, on
             Delete
           </button>
         )}
-        {isCard && acc.balance < 0 && acc.credit_flip == null && (
-          <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} title="The bank owes you this amount; you don't owe it" onClick={() => onCredit(true)}>This is a credit</button>
-        )}
-        {isCard && acc.credit_flip != null && (
-          <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => onCredit(false)}>Undo credit</button>
-        )}
         <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={onHistory}>History</button>
         <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={onEdit}>Edit Details</button>
       </div>
@@ -112,9 +105,9 @@ export function AccountCard({ account: acc, dragging, onDragStart, onDragEnd, on
   );
 }
 
-interface Props { accounts: Account[]; onAdd: () => void; onEdit: (a: Account) => void; onDelete: (a: Account) => void; onHistory: (a: Account) => void; onCredit: (a: Account, isCredit: boolean) => void }
+interface Props { accounts: Account[]; onAdd: () => void; onEdit: (a: Account) => void; onDelete: (a: Account) => void; onHistory: (a: Account) => void }
 
-export function Accounts({ accounts, onAdd, onEdit, onDelete, onHistory, onCredit }: Props) {
+export function Accounts({ accounts, onAdd, onEdit, onDelete, onHistory }: Props) {
   const [filter, setFilter] = useState<CategoryKey | 'all'>('all');
   const [orders, setOrders] = useState<Orders>(loadOrders);
   const [drag, setDrag] = useState<{ id: string; category: CategoryKey } | null>(null);
@@ -202,7 +195,6 @@ export function Accounts({ accounts, onAdd, onEdit, onDelete, onHistory, onCredi
                     onEdit={() => onEdit(acc)}
                     onDelete={() => onDelete(acc)}
                     onHistory={() => onHistory(acc)}
-                    onCredit={(isCredit) => onCredit(acc, isCredit)}
                   />
                 ))}
               </div>

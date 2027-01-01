@@ -91,6 +91,16 @@ class TestCreditsAndTransactions(FinanceDbTestCase):
         self.assertEqual((acc["balance"], acc["credit_flip"]), (-20.0, None))
         self.assertEqual([t["id"] for t in finance_db.get_transactions("cc")], ["t1"])
 
+        finance_db.save_transactions("cc", [
+            {"id": "t3", "posted": 3000, "amount": "-10"}, {"id": "p", "posted": 4000, "amount": "-1", "pending": True}])
+        self.assertEqual([t["balance"] for t in finance_db.get_transactions("cc")], [None, -20.0, -10.0])
+        finance_db.update_account_metadata("cc", account_type="investment")
+        self.assertEqual({t["balance"] for t in finance_db.get_transactions("cc")}, {None})
+        finance_db.save_transactions("cc", [])
+        finance_db.save_transactions("cc", [{"id": "t1", "posted": 1000, "amount": "-3.50"}])
+        with finance_db.get_connection() as conn:
+            conn.execute("DELETE FROM transactions WHERE txn_id = 't3'")
+
         client = Client()
         self.assertEqual(len(client.get("/api/finance/account/cc/transactions").get_json()["transactions"]), 1)
         self.assertEqual(client.get("/api/finance/account/nope/transactions").status_code, 404)

@@ -94,6 +94,8 @@ export function EditAccountModal({ account: acc, notify, onClose, onSaved, onDel
     limit: String(acc.credit_limit || 0), sfin: acc.simplefin_id || '',
   });
   const [unlinked, setUnlinked] = useState(false);
+  const flipped = acc.credit_flip != null;
+  const [isCredit, setIsCredit] = useState(flipped);
 
   const save = async () => {
     const payload = {
@@ -111,7 +113,15 @@ export function EditAccountModal({ account: acc, notify, onClose, onSaved, onDel
     try {
       const data = await (await apiFetch(`/api/finance/account/${encodeURIComponent(acc.id)}`, jsonInit('POST', payload))).json();
       if (!data.success) return notify(data.error || 'Failed to save', 'error');
-      notify('Account details saved!');
+      // Applied after the save, which writes the balance field as it was
+      let problem = '';
+      if (v.type === 'credit' && isCredit !== flipped) {
+        const url = `/api/finance/account/${encodeURIComponent(acc.id)}/credit`;
+        const result = await (await apiFetch(url, jsonInit('POST', { is_credit: isCredit }))).json();
+        if (!result.success) problem = result.error || 'Failed to change the credit setting';
+      }
+      if (problem) notify(problem, 'error');
+      else notify('Account details saved!');
       onClose();
       await onSaved();
     } catch (e) {
@@ -185,6 +195,19 @@ export function EditAccountModal({ account: acc, notify, onClose, onSaved, onDel
       <Field label="Rewards & Status Details / Terms" name="rewards"><input type="text" {...bind('rewards')} /></Field>
       <Field label="Holdings / Underlying Note" name="holdings"><input type="text" {...bind('holdings')} /></Field>
       <Field label="Credit Limit ($) (if credit card)" name="limit"><input type="number" step="0.01" {...bind('limit')} /></Field>
+      {v.type === 'credit' && (
+        <div className="form-group">
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input type="checkbox" style={{ width: 'auto' }} checked={isCredit} disabled={!flipped && acc.balance >= 0} onChange={(e) => setIsCredit(e.target.checked)} />
+            This is a credit (the bank owes me)
+          </label>
+          <p style={{ margin: '4px 0 0', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            {flipped || acc.balance < 0
+              ? 'Use this when the bank sends a credit as a negative balance.'
+              : acc.balance > 0 ? 'This card already shows a credit.' : 'Nothing to change while the balance is $0.00.'}
+          </p>
+        </div>
+      )}
     </Modal>
   );
 }

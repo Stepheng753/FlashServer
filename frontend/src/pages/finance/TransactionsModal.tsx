@@ -26,6 +26,7 @@ export function TransactionsModal({ account, onClose }: { account: Account; onCl
   const term = search.trim().toLowerCase();
   const shown = rows?.filter((t) => `${t.description} ${day(t)} ${t.amount.toFixed(2)}`.toLowerCase().includes(term)) ?? [];
   const oldest = rows?.[rows.length - 1];
+  const hasBalance = rows?.some((t) => t.balance !== null);
 
   let empty = '';
   if (error) empty = error;
@@ -34,7 +35,7 @@ export function TransactionsModal({ account, onClose }: { account: Account; onCl
   else if (!shown.length) empty = 'Nothing matches that search.';
 
   return (
-    <Modal id="modal-transactions" title={`${account.name} history`} width={640} onClose={onClose}
+    <Modal id="modal-transactions" title={`${account.name} history`} width={720} onClose={onClose}
       footer={<button className="btn btn-outline" onClick={onClose}>Close</button>}>
       {Boolean(rows?.length) && (
         <>
@@ -44,11 +45,18 @@ export function TransactionsModal({ account, onClose }: { account: Account; onCl
       )}
       {empty ? <p className="txn-count">{empty}</p> : (
         <div className="txn-list">
+          <div className="txn-row txn-head">
+            <span className="txn-date">Date</span>
+            <span className="txn-desc">Description</span>
+            <span className="txn-amount">Amount</span>
+            {hasBalance && <span className="txn-amount">Balance</span>}
+          </div>
           {shown.map((t) => (
             <div className="txn-row" key={t.id}>
               <span className="txn-date">{day(t)}</span>
               <span className="txn-desc">{t.description}{t.pending ? <em> (pending)</em> : null}</span>
               <span className={`txn-amount ${t.amount > 0 ? 'positive' : ''}`}>{formatCurrency(t.amount, t.amount > 0)}</span>
+              {hasBalance && <span className="txn-amount txn-balance">{t.balance === null ? '—' : formatCurrency(t.balance)}</span>}
             </div>
           ))}
         </div>
